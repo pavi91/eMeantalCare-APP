@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/splash_gradient">
+
+    <!-- Animated Background Elements -->
+    <View
+        android:id="@+id/bg_circle_1"
+        android:layout_width="200dp"
+        android:layout_height="200dp"
+        android:layout_alignParentTop="true"
+        android:layout_alignParentEnd="true"
+        android:layout_marginTop="-100dp"
+        android:layout_marginEnd="-100dp"
+        android:background="@drawable/circle_purple"
+        android:alpha="0.3" />
+
+    <View
+        android:id="@+id/bg_circle_2"
+        android:layout_width="300dp"
+        android:layout_height="300dp"
+        android:layout_alignParentBottom="true"
+        android:layout_alignParentStart="true"
+        android:layout_marginBottom="-150dp"
+        android:layout_marginStart="-150dp"
+        android:background="@drawable/circle_blue"
+        android:alpha="0.2" />
+
+    <!-- Main Content -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_centerInParent="true"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="32dp">
+
+        <!-- Logo Container -->
+        <FrameLayout
+            android:id="@+id/logo_container"
+            android:layout_width="120dp"
+            android:layout_height="120dp"
+            android:layout_marginBottom="24dp">
+
+            <!-- Logo Background -->
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@drawable/logo_circle"
+                android:alpha="0.8" />
+
+            <!-- Brain/Heart Icon -->
+            <ImageView
+                android:id="@+id/app_logo"
+                android:layout_width="64dp"
+                android:layout_height="64dp"
+                android:layout_gravity="center"
+                android:src="@drawable/ic_mental_care"
+                app:tint="#FFFFFF" />
+
+            <!-- Sparkle -->
+            <ImageView
+                android:id="@+id/sparkle_icon"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_gravity="top|end"
+                android:layout_marginTop="8dp"
+                android:layout_marginEnd="8dp"
+                android:src="@drawable/logo_circle"
+                app:tint="#EC4899" />
+
+        </FrameLayout>
+
+        <!-- App Title -->
+        <TextView
+            android:id="@+id/app_title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="eMentalCare"
+            android:textSize="36sp"
+            android:textStyle="bold"
+            android:textColor="#FFFFFF"
+            android:layout_marginBottom="8dp" />
+
+        <!-- Subtitle -->
+        <TextView
+            android:id="@+id/app_subtitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Your Mental Health Companion"
+            android:textSize="16sp"
+            android:textColor="#CBD5E1"
+            android:alpha="0.8"
+            android:layout_marginBottom="48dp" />
+
+        <!-- Loading -->
+        <ProgressBar
+            android:id="@+id/loading_progress"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:indeterminateTint="#8B5CF6" />
+
+        <TextView
+            android:id="@+id/loading_text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Initializing..."
+            android:textSize="14sp"
+            android:textColor="#CBD5E1"
+            android:layout_marginTop="16dp"
+            android:alpha="0.7" />
+
+    </LinearLayout>
+
+    <!-- Security Badge -->
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_alignParentBottom="true"
+        android:layout_centerHorizontal="true"
+        android:layout_marginBottom="32dp"
+        android:orientation="horizontal"
+        android:gravity="center"
+        android:padding="12dp"
+        android:background="@drawable/security_badge">
+
+        <ImageView
+            android:layout_width="16dp"
+            android:layout_height="16dp"
+            android:src="@drawable/security_badge"
+            android:layout_marginEnd="8dp"
+            app:tint="#10B981" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Secure • Encrypted • HIPAA Compliant"
+            android:textSize="12sp"
+            android:textColor="#CBD5E1" />
+
+    </LinearLayout>
+
+</RelativeLayout>
+
+    <!-- Add these drawable resources in res/drawable/ -->
+
+    <!-- splash_gradient.xml -->
+    <!--
+    <shape xmlns:android="http://schemas.android.com/apk/res/android">
+        <gradient
+            android:angle="135"
+            android:startColor="#0F172A"
+            android:centerColor="#581C87"
+            android:endColor="#0F172A" />
+    </shape>
+    -->
+
+    <!-- circle_purple.xml -->
+    <!--
+    <shape xmlns:android="http://schemas.android.com/apk/res/android"
+        android:shape="oval">
+        <gradient
+            android:startColor="#8B5CF6"
+            android:endColor="#EC4899"
+            android:angle="45" />
+    </shape>
+    -->
+
+    <!-- circle_blue.xml -->
+    <!--
+    <shape xmlns:android="http://schemas.android.com/apk/res/android"
+        android:shape="oval">
+        <gradient
+            android:startColor="#3B82F6"
+            android:endColor="#06B6D4"
+            android:angle="45" />
+    </shape>
+    -->
+
+    <!-- logo_circle.xml -->
+    <!--
+    <shape xmlns:android="http://schemas.android.com/apk/res/android"
+        android:shape="oval">
+        <gradient
+            android:startColor="#8B5CF6"
+            android:endColor="#EC4899"
+            android:angle="45" />
+    </shape>
+    -->
+
+    <!-- security_badge.xml -->
+    <!--
+    <shape xmlns:android="http://schemas.android.com/apk/res/android">
+        <solid android:color="#1A1E293B" />
+        <corners android:radius="16dp" />
+        <stroke android:width="1dp" android:color="#40475569" />
+    </shape>
+    -->

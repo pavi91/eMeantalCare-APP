@@ -1,0 +1,14 @@
+package com.example.ementalcare.data
+
+import androidx.room.Dao
+import androidx.room.Insert
+import androidx.room.Query
+
+@Dao
+interface MoodDao {
+    @Insert
+    suspend fun insertMood(moodEntry: MoodEntry)
+
+    @Query("SELECT * FROM mood_entries ORDER BY timestamp DESC")
+    suspend fun getAllMoods(): List<MoodEntry>
+}

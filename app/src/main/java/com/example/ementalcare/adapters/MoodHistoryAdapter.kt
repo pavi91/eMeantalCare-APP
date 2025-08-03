@@ -1,0 +1,50 @@
+package com.example.ementalcare.adapters
+
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.TextView
+import androidx.recyclerview.widget.RecyclerView
+import com.example.ementalcare.R
+import com.example.ementalcare.data.MoodEntry
+import com.example.ementalcare.models.MoodOption
+import java.text.SimpleDateFormat
+import java.util.*
+
+
+class MoodHistoryAdapter(
+    private val moodHistory: MutableList<MoodEntry>
+) : RecyclerView.Adapter<MoodHistoryAdapter.MoodHistoryViewHolder>() {
+
+    private val dateFormat = SimpleDateFormat("MMM dd, yyyy HH:mm", Locale.getDefault())
+
+    class MoodHistoryViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
+        val moodEmoji: TextView = itemView.findViewById(R.id.mood_emoji)
+        val moodName: TextView = itemView.findViewById(R.id.mood_name)
+        val timestamp: TextView = itemView.findViewById(R.id.mood_timestamp)
+        val notes: TextView = itemView.findViewById(R.id.mood_notes)
+    }
+
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): MoodHistoryViewHolder {
+        val view = LayoutInflater.from(parent.context)
+            .inflate(R.layout.item_mood_history, parent, false)
+        return MoodHistoryViewHolder(view)
+    }
+
+    override fun onBindViewHolder(holder: MoodHistoryViewHolder, position: Int) {
+        val entry = moodHistory[position]
+
+        holder.moodEmoji.text = entry.moodEmoji
+        holder.moodName.text = entry.moodName
+        holder.timestamp.text = dateFormat.format(Date(entry.timestamp))
+
+        if (entry.note.isNullOrBlank()) {
+            holder.notes.visibility = View.GONE
+        } else {
+            holder.notes.visibility = View.VISIBLE
+            holder.notes.text = entry.note
+        }
+    }
+
+    override fun getItemCount() = moodHistory.size
+}

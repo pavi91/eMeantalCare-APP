@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+
+
+    <!-- Primary colors -->
+    <color name="primary_purple">#8B5CF6</color>
+    <color name="primary_purple_dark">#7C3AED</color>
+    <color name="primary_pink">#EC4899</color>
+    <color name="purple_200">#BBDEFB</color>
+    <color name="purple_300">#C4B5FD</color>
+    <color name="purple_500">#8B5CF6</color>
+    <color name="purple_700">#7C3AED</color>
+    <color name="purple_50">#F3E8FF</color>
+    <color name="purple_100">#E9D5FF</color>
+
+    <color name="green_500">#4CAF50</color>
+    <color name="blue_500">#2196F3</color>
+    <color name="red_500">#F44336</color>
+    <color name="yellow_500">#FFEB3B</color>
+    <color name="gray_500">#9E9E9E</color>
+    <color name="teal_500">#009688</color>
+
+    <!-- Background colors -->
+    <color name="background_dark">#0F172A</color>
+    <color name="background_medium">#1E293B</color>
+    <color name="background_light">#334155</color>
+
+    <color name="background_secondary">#F9FAFB</color>
+
+
+    <!-- Text colors -->
+    <color name="text_primary">#FFFFFF</color>
+    <color name="text_secondary">#E2E8F0</color>
+    <color name="text_tertiary">#CBD5E1</color>
+    <color name="text_disabled">#94A3B8</color>
+
+    <!-- Accent colors -->
+    <color name="accent_green">#10B981</color>
+    <color name="accent_green_dark">#059669</color>
+    <color name="accent_blue">#06B6D4</color>
+    <color name="accent_blue_dark">#0EA5E9</color>
+    <color name="accent_orange">#F59E0B</color>
+    <color name="accent_orange_dark">#EAB308</color>
+    <color name="accent_red">#DC2626</color>
+    <color name="accent_red_dark">#B91C1C</color>
+
+    <!-- Status colors -->
+    <color name="success">#10B981</color>
+    <color name="warning">#F59E0B</color>
+    <color name="error">#EF4444</color>
+    <color name="info">#06B6D4</color>
+
+    <!-- Mood colors -->
+    <color name="mood_very_happy">#10B981</color>
+    <color name="mood_happy">#34D399</color>
+    <color name="mood_neutral">#F59E0B</color>
+    <color name="mood_sad">#F97316</color>
+    <color name="mood_very_sad">#EF4444</color>
+
+    <!-- Navigation colors -->
+    <color name="nav_selected">#8B5CF6</color>
+    <color name="nav_unselected">#CBD5E1</color>
+
+    <!-- Card and surface colors -->
+    <color name="surface_primary">#1E293B</color>
+    <color name="surface_secondary">#334155</color>
+    <color name="surface_tertiary">#475569</color>
+
+    <!-- Border colors -->
+    <color name="border_light">#40475569</color>
+    <color name="border_medium">#6B7280</color>
+    <color name="border_dark">#374151</color>
+
+    <!-- Overlay colors -->
+    <color name="overlay_light">#20FFFFFF</color>
+    <color name="overlay_medium">#40FFFFFF</color>
+    <color name="overlay_dark">#60000000</color>
+
+    <!-- Crisis colors -->
+    <color name="crisis_red">#DC2626</color>
+    <color name="crisis_red_dark">#B91C1C</color>
+
+    <!-- Transparent colors -->
+    <color name="transparent">#00000000</color>
+    <color name="semi_transparent_black">#80000000</color>
+    <color name="semi_transparent_white">#80FFFFFF</color>
+
+    <!-- Card and Component Colors -->
+    <color name="card_background">#FFFFFF</color>
+    <color name="card_stroke">#E5E7EB</color>
+    <color name="divider">#E5E7EB</color>
+</resources>
+

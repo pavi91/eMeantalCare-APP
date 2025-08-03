@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- res/values/strings.xml -->
+<resources>
+    <!-- App name -->
+    <string name="app_name">eMental Care</string>
+
+    <!-- Navigation -->
+    <string name="nav_dashboard">Dashboard</string>
+    <string name="nav_mood">Mood</string>
+    <string name="nav_habits">Habits</string>
+    <string name="nav_resources">Resources</string>
+    <string name="nav_profile">Profile</string>
+
+    <!-- Dashboard -->
+    <string name="greeting_morning">Good Morning</string>
+    <string name="greeting_afternoon">Good Afternoon</string>
+    <string name="greeting_evening">Good Evening</string>
+    <string name="how_feeling_today">How are you feeling today?</string>
+    <string name="quick_mood_check">Quick Mood Check</string>
+    <string name="log_mood_seconds">Log your mood in seconds</string>
+    <string name="todays_progress">Today\'s Progress</string>
+    <string name="quick_actions">Quick Actions</string>
+    <string name="recent_activity">Recent Activity</string>
+
+    <!-- Mood tracking -->
+    <string name="mood_tracker">Mood Tracker</string>
+    <string name="how_feeling_now">How are you feeling right now?</string>
+    <string name="select_your_mood">Select Your Mood</string>
+    <string name="add_notes_optional">Add notes (optional)</string>
+    <string name="save_mood">Save Mood</string>
+    <string name="weekly_chart">Weekly Chart</string>
+    <string name="monthly_chart">Monthly Chart</string>
+    <string name="recent_mood_history">Recent Mood History</string>
+
+    <!-- Mood labels -->
+    <string name="mood_very_happy">Very Happy</string>
+    <string name="mood_happy">Happy</string>
+    <string name="mood_neutral">Neutral</string>
+    <string name="mood_sad">Sad</string>
+    <string name="mood_very_sad">Very Sad</string>
+
+    <!-- Habits -->
+    <string name="habit_tracker">Habit Tracker</string>
+    <string name="build_healthy_habits">Build healthy habits for better mental wellness</string>
+    <string name="todays_progress_habits">Today\'s Progress</string>
+    <string name="your_habits">Your Habits</string>
+    <string name="add_habit">Add Habit</string>
+    <string name="habits_completed">%1$d of %2$d habits completed</string>
+
+    <!-- Default habits -->
+    <string name="habit_sleep">Get 8 hours of sleep</string>
+    <string name="habit_water">Drink 8 glasses of water</string>
+    <string name="habit_exercise">30 minutes of physical activity</string>
+    <string name="habit_meditation">10 minutes of meditation</string>
+    <string name="habit_journaling">Daily journaling</string>
+    <string name="habit_social">Connect with friends/family</string>
+
+    <!-- Resources -->
+    <string name="resources_title">Resources</string>
+    <string name="resources_subtitle">Helpful resources for your mental wellness journey</string>
+    <string name="crisis_support">Crisis Support</string>
+    <string name="crisis_available_24_7">24/7 emergency helplines available</string>
+    <string name="breathing_exercises">Breathing Exercises</string>
+    <string name="educational_articles">Educational Articles</string>
+
+    <!-- Profile -->
+    <string name="profile_title">Profile</string>
+    <string name="settings_title">Settings</string>
+    <string name="app_settings">App Settings</string>
+    <string name="app_settings_desc">Notifications, appearance, and more</string>
+    <string name="privacy_security">Privacy &amp; Security</string>
+    <string name="privacy_desc">Data protection and privacy settings</string>
+    <string name="logout">Logout</string>
+
+    <!-- Crisis helplines -->
+    <string name="crisis_dialog_title">Crisis Support</string>
+    <string name="crisis_dialog_message">If you\'re in crisis, please reach out for immediate help:</string>
+    <string name="crisis_suicide_prevention">National Suicide Prevention Lifeline: 988</string>
+    <string name="crisis_text_line">Crisis Text Line: Text HOME to 741741</string>
+    <string name="crisis_emergency">Emergency Services: 911</string>
+    <string name="crisis_mental_health">Mental Health Crisis Line: 1-800-950-NAMI</string>
+    <string name="cancel">Cancel</string>
+
+    <!-- Success messages -->
+    <string name="mood_saved">Mood saved successfully!</string>
+    <string name="habit_completed">Habit marked as complete!</string>
+    <string name="habit_added">New habit added!</string>
+
+    <!-- Error messages -->
+    <string name="error_select_mood">Please select a mood first</string>
+    <string name="error_network">Network error. Please try again.</string>
+    <string name="error_generic">Something went wrong. Please try again.</string>
+
+    <!-- Content descriptions for accessibility -->
+    <string name="cd_profile_picture">Profile picture</string>
+    <string name="cd_mood_emoji">Mood emoji</string>
+    <string name="cd_habit_checkbox">Habit completion checkbox</string>
+    <string name="cd_crisis_helpline">Crisis helpline button</string>
+    <string name="cd_navigate_forward">Navigate forward</string>
+    <string name="cd_settings">Settings</string>
+    <string name="cd_privacy">Privacy settings</string>
+    <string name="cd_chart">Chart</string>
+
+    <!-- Time labels -->
+    <string name="time_now">Now</string>
+    <string name="time_minutes_ago">%1$d minutes ago</string>
+    <string name="time_hours_ago">%1$d hours ago</string>
+    <string name="time_yesterday">Yesterday</string>
+    <string name="time_days_ago">%1$d days ago</string>
+
+    <!-- Breathing exercises -->
+    <string name="exercise_box_breathing">Box Breathing</string>
+    <string name="exercise_478_breathing">4-7-8 Breathing</string>
+    <string name="exercise_triangle_breathing">Triangle Breathing</string>
+    <string name="exercise_calm_breathing">Calm Breathing</string>
+
+    <!-- Articles -->
+    <string name="article_anxiety_management">Managing Anxiety in Daily Life</string>
+    <string name="article_sleep_hygiene">Sleep Hygiene for Better Mental Health</string>
+    <string name="article_stress_relief">Quick Stress Relief Techniques</string>
+    <string name="article_mindfulness">Introduction to Mindfulness</string>
+
+    <!-- Progress labels -->
+    <string name="progress_excellent">Excellent!</string>
+    <string name="progress_good">Good job!</string>
+    <string name="progress_keep_going">Keep going!</string>
+    <string name="progress_start_small">Start small!</string>
+</resources>
