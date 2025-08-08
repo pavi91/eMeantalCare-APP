@@ -59,12 +59,28 @@
 
         </LinearLayout>
 
+        <!-- Checkbox -->
         <CheckBox
             android:id="@+id/habit_checkbox"
             android:layout_width="32dp"
             android:layout_height="32dp"
-            android:button="@drawable/habit_checkbox"
-            android:buttonTint="#10B981" />
+            android:button="?android:attr/listChoiceIndicatorMultiple"
+            android:background="@drawable/habit_checkbox"
+            android:padding="4dp"
+            android:layout_marginEnd="10dp"
+            android:focusable="true"
+            android:focusableInTouchMode="true" />
+
+        <!-- NEW: delete button -->
+        <ImageButton
+            android:id="@+id/btn_delete_habit"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:src="@drawable/ic_delete"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Delete habit"
+            android:tint="#EF4444"
+            android:layout_alignParentEnd="true" />
 
     </LinearLayout>
 

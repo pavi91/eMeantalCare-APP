@@ -45,7 +45,7 @@
     <string name="todays_progress_habits">Today\'s Progress</string>
     <string name="your_habits">Your Habits</string>
     <string name="add_habit">Add Habit</string>
-    <string name="habits_completed">%1$d of %2$d habits completed</string>
+    <string name="habits_progress_text">%1$d of %2$d habits completed</string>
 
     <!-- Default habits -->
     <string name="habit_sleep">Get 8 hours of sleep</string>

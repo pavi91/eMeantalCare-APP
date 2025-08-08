@@ -26,13 +26,14 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.EMentalCare">
 
+        <!-- SplashActivity stays as your only launcher -->
         <activity
             android:name=".ui.SplashActivity"
             android:exported="true"
             android:screenOrientation="portrait">
             <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
 
@@ -41,30 +42,24 @@
             android:exported="true"
             android:screenOrientation="portrait"
             android:windowSoftInputMode="adjustResize">
-
+            <!-- your VIEW/BROWSABLE filter for OAuth callback -->
             <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
                 <data
                     android:scheme="ementalcare"
                     android:host="auth"
-                    android:path="/callback" />
+                    android:path="/callback"/>
             </intent-filter>
-
         </activity>
 
-
-
+        <!-- MainActivity is now a regular activity -->
         <activity
             android:name=".ui.MainActivity"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
+            android:exported="true"
+            android:screenOrientation="portrait" />
+        <!-- no MAIN/LAUNCHER intent-filter here -->
 
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity>
     </application>
-
-</manifest>
+    </manifest>

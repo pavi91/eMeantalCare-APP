@@ -4,15 +4,18 @@ import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import com.example.ementalcare.data.habit.HabitDao
+import com.example.ementalcare.data.habit.HabitEntity
 import com.example.ementalcare.data.mood.MoodDao
 import com.example.ementalcare.data.mood.MoodEntry
 import com.example.ementalcare.data.user.UserProfileDao
 import com.example.ementalcare.data.user.UserProfileEntity
 
-@Database(entities = [MoodEntry::class, UserProfileEntity::class], version = 1)
+@Database(entities = [MoodEntry::class, UserProfileEntity::class, HabitEntity::class], version = 1)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun moodDao(): MoodDao
     abstract fun userProfileDao(): UserProfileDao
+    abstract fun habitDao(): HabitDao
 
     companion object {
         @Volatile
