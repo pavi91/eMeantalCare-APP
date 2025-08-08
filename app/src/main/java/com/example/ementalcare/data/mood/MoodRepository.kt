@@ -1,13 +1,14 @@
-package com.example.ementalcare.data
+package com.example.ementalcare.data.mood
 
 import android.content.Context
+import com.example.ementalcare.data.AppDatabase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.util.*
 
 class MoodRepository(private val context: Context) {
 
-    private val db by lazy { AppDatabase.getDatabase(context) }
+    private val db by lazy { AppDatabase.Companion.getDatabase(context) }
 
     /**
      * Returns a list of the most recent MoodEntry (or null) for each day

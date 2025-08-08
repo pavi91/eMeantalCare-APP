@@ -1,4 +1,4 @@
-package com.example.ementalcare.data
+package com.example.ementalcare.data.mood
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey

@@ -3,8 +3,8 @@ package com.example.ementalcare.viewmodel
 import android.content.Context
 import androidx.core.content.ContextCompat
 import com.example.ementalcare.R
-import com.example.ementalcare.data.MoodEntry
-import com.example.ementalcare.data.MoodRepository
+import com.example.ementalcare.data.mood.MoodEntry
+import com.example.ementalcare.data.mood.MoodRepository
 import com.example.ementalcare.models.MoodOption
 import com.github.mikephil.charting.data.Entry
 import com.github.mikephil.charting.data.LineData

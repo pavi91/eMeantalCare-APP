@@ -1,4 +1,4 @@
-package com.example.ementalcare
+package com.example.ementalcare.ui
 
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -8,7 +8,10 @@ import android.widget.TextView
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.example.ementalcare.R
+import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.card.MaterialCardView
+import java.util.Calendar
 
 class DashboardFragment : Fragment() {
 
@@ -43,7 +46,7 @@ class DashboardFragment : Fragment() {
     }
 
     private fun setupGreeting() {
-        val hour = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)
+        val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
         val greeting = when (hour) {
             in 0..11 -> "Good Morning"
             in 12..17 -> "Good Afternoon"
@@ -56,7 +59,7 @@ class DashboardFragment : Fragment() {
         moodQuickLog.setOnClickListener {
             // Navigate to mood tracking
             (activity as? MainActivity)?.let { mainActivity ->
-                mainActivity.findViewById<com.google.android.material.bottomnavigation.BottomNavigationView>(R.id.bottom_navigation)
+                mainActivity.findViewById<BottomNavigationView>(R.id.bottom_navigation)
                     .selectedItemId = R.id.nav_mood
             }
         }

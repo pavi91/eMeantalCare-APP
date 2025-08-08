@@ -143,7 +143,7 @@
                     android:layout_marginBottom="8dp" />
 
                 <!-- The custom chart view — larger and full width -->
-                <com.example.ementalcare.MoodChartView
+                <com.example.ementalcare.ui.MoodChartView
                     android:id="@+id/mood_chart_view"
                     android:layout_width="match_parent"
                     android:layout_height="200dp"

@@ -6,8 +6,7 @@ import android.view.ViewGroup
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.example.ementalcare.R
-import com.example.ementalcare.data.MoodEntry
-import com.example.ementalcare.models.MoodOption
+import com.example.ementalcare.data.mood.MoodEntry
 import java.text.SimpleDateFormat
 import java.util.*
 
