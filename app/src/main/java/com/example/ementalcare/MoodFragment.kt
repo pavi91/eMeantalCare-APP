@@ -1,4 +1,4 @@
-package com.example.ementalcare.ui.mood
+package com.example.ementalcare
 
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -13,11 +13,22 @@ import com.example.ementalcare.adapters.MoodSelectorAdapter
 import com.example.ementalcare.adapters.MoodHistoryAdapter
 import com.example.ementalcare.databinding.FragmentMoodBinding
 import com.example.ementalcare.R
-import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 import com.example.ementalcare.data.AppDatabase
 import com.example.ementalcare.data.MoodEntry
-import kotlinx.coroutines.launch
+import com.example.ementalcare.data.MoodRepository
+import com.example.ementalcare.viewmodel.MoodChartController
+import androidx.lifecycle.lifecycleScope
 
+/**
+ * MoodFragment - view-only responsibilities:
+ * - handles UI lifecycle
+ * - delegates chart/data preparation to MoodChartController and MoodRepository
+ * - renders via MoodChartView
+ *
+ * Assumes MoodChartView and MoodChartController are in the same package:
+ * com.example.ementalcare.ui.mood
+ */
 class MoodFragment : Fragment() {
 
     private var _binding: FragmentMoodBinding? = null
@@ -28,6 +39,11 @@ class MoodFragment : Fragment() {
 
     private lateinit var moodHistoryAdapter: MoodHistoryAdapter
     private var moodHistoryList: MutableList<MoodEntry> = mutableListOf()
+
+    // chart-related
+    private lateinit var chartView: MoodChartView
+    private lateinit var repo: MoodRepository
+    private lateinit var controller: MoodChartController
 
     private val moodOptions = listOf(
         MoodOption(1, "Happy", "😄", R.color.green_500),
@@ -55,6 +71,14 @@ class MoodFragment : Fragment() {
         setupSaveButton()
         setupMoodHistoryRecycler()
         loadMoodHistory()
+
+        // initialize chart components (assumes the custom view exists in layout with this id)
+        chartView = binding.root.findViewById(R.id.mood_chart_view)
+        repo = MoodRepository(requireContext())
+        controller = MoodChartController(requireContext(), repo)
+
+        // build and render the chart initially
+        refreshChart()
     }
 
     private fun setupMoodSelector() {
@@ -78,7 +102,7 @@ class MoodFragment : Fragment() {
 
     private fun loadMoodHistory() {
         val db = AppDatabase.getDatabase(requireContext())
-        lifecycleScope.launch {
+        viewLifecycleOwner.lifecycleScope.launch {
             val moods = db.moodDao().getAllMoods()
             moodHistoryList.clear()
             moodHistoryList.addAll(moods)
@@ -105,16 +129,34 @@ class MoodFragment : Fragment() {
                 note = note
             )
 
-            lifecycleScope.launch {
+            viewLifecycleOwner.lifecycleScope.launch {
                 db.moodDao().insertMood(moodEntry)
                 Toast.makeText(requireContext(), "Mood saved!", Toast.LENGTH_SHORT).show()
                 loadMoodHistory() // Refresh mood history after saving
+                refreshChart()    // Refresh the weekly chart after saving
             }
 
             // Clear state
             selectedMood = null
             moodAdapter.notifyDataSetChanged()
             binding.notesInput.text = null
+        }
+    }
+
+    /**
+     * Ask the controller to build LineData + labels and render via the chart view.
+     * Uses viewLifecycleOwner.lifecycleScope to remain lifecycle-safe.
+     */
+    private fun refreshChart() {
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                // buildWeeklyData is suspend and now returns ChartData
+                val chartData = controller.buildWeeklyData(days = 7, moodOptions = moodOptions)
+                // pass the dailyEntries list so the marker shows details
+                chartView.render(chartData.lineData, chartData.labels, moodOptions, chartData.dailyEntries)
+            } catch (t: Throwable) {
+                t.printStackTrace()
+            }
         }
     }
 

@@ -6,12 +6,12 @@ plugins {
 
 android {
     namespace = "com.example.ementalcare"
-    compileSdk = 36
+    compileSdk = 35
 
     defaultConfig {
         applicationId = "com.example.ementalcare"
         minSdk = 24
-        targetSdk = 36
+        targetSdk = 34
         versionCode = 1
         versionName = "1.0"
 
@@ -56,14 +56,13 @@ dependencies {
     implementation("io.github.jan-tennert.supabase:postgrest-kt")
     implementation("io.github.jan-tennert.supabase:auth-kt")
     implementation("io.github.jan-tennert.supabase:realtime-kt")
-
     implementation("io.ktor:ktor-client-okhttp:3.2.1")
+    implementation("com.github.PhilJay:MPAndroidChart:v3.1.0")
 
     //Room
     val room_version = "2.7.2"
 
     implementation("androidx.room:room-runtime:$room_version")
-
     ksp("androidx.room:room-compiler:$room_version")
     implementation("androidx.room:room-ktx:${room_version}")
 
