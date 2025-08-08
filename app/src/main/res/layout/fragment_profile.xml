@@ -85,50 +85,30 @@
 
         </com.google.android.material.card.MaterialCardView>
 
-        <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/username_layout"
+        <!-- Subscribe to Premium Card -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/subscribe_card"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Username"
-            app:boxBackgroundMode="outline"
-            app:boxStrokeColor="#8B5CF6"
-            android:layout_marginBottom="12dp">
+            android:layout_marginBottom="24dp"
+            android:clickable="true"
+            android:focusable="true"
+            app:cardCornerRadius="12dp"
+            app:cardElevation="4dp"
+            android:foreground="?attr/selectableItemBackground"
+            android:background="@drawable/subscribe_card_gradient">
 
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/edit_username"
+            <TextView
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                android:layout_height="56dp"
+                android:gravity="center"
+                android:text="Subscribe to Premium"
+                android:textSize="16sp"
+                android:textStyle="bold"
                 android:textColor="#FFFFFF" />
-        </com.google.android.material.textfield.TextInputLayout>
 
-        <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/password_layout"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:hint="New Password"
-            app:boxBackgroundMode="outline"
-            app:boxStrokeColor="#8B5CF6"
-            android:layout_marginBottom="16dp">
+        </com.google.android.material.card.MaterialCardView>
 
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/edit_password"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:inputType="textPassword"
-                android:textColor="#FFFFFF" />
-        </com.google.android.material.textfield.TextInputLayout>
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btn_save_changes"
-            android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:text="Save Changes"
-            android:textSize="16sp"
-            android:textStyle="bold"
-            android:textColor="#FFFFFF"
-            android:background="@drawable/primary_button"
-            app:cornerRadius="12dp"
-            android:layout_marginBottom="24dp" />
 
         <!-- Menu Options -->
         <TextView

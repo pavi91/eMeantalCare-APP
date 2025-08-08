@@ -31,6 +31,7 @@
 
         <!-- Crisis Support Card -->
         <com.google.android.material.card.MaterialCardView
+            android:id="@+id/crisis_card"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="24dp"
@@ -100,8 +101,10 @@
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/exercises_recycler"
             android:layout_width="match_parent"
-            android:layout_height="120dp"
-            android:layout_marginBottom="24dp" />
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="24dp"
+            android:overScrollMode="never"
+            android:nestedScrollingEnabled="false" />
 
         <!-- Educational Articles -->
         <TextView

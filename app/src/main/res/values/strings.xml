@@ -2,7 +2,7 @@
 <!-- res/values/strings.xml -->
 <resources>
     <!-- App name -->
-    <string name="app_name">eMental Care</string>
+    <string name="app_name">eMentalCare</string>
 
     <!-- Navigation -->
     <string name="nav_dashboard">Dashboard</string>

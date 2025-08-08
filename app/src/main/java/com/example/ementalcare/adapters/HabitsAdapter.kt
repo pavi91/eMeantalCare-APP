@@ -49,20 +49,24 @@ class HabitsAdapter(
         holder.description.text = habit.description
         holder.streak.text      = "${habit.streak} day streak"
 
-        // Prevent old listener firing on recycled views
+        // set up checkbox state
         holder.checkbox.setOnCheckedChangeListener(null)
         holder.checkbox.isChecked = habit.isCompleted
-
-        // Toggle completion
         holder.checkbox.setOnCheckedChangeListener { _, isChecked ->
             habit.isCompleted = isChecked
             onHabitToggled(habit, isChecked)
         }
 
-        // Delete action
+        // **Whole-card tap toggles checkbox immediately**
+        holder.itemView.setOnClickListener {
+            holder.checkbox.performClick()
+        }
+
+        // delete as before
         holder.btnDelete.setOnClickListener {
             onHabitDeleted(habit)
         }
+
     }
 
     override fun getItemCount(): Int = habits.size
