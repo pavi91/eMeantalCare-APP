@@ -7,7 +7,7 @@ import android.util.AttributeSet
 import android.view.LayoutInflater
 import android.widget.FrameLayout
 import com.example.ementalcare.R
-import com.example.ementalcare.data.mood.MoodEntry
+import com.example.ementalcare.data.mood.MoodEntity
 import com.example.ementalcare.models.MoodOption
 import com.github.mikephil.charting.charts.LineChart
 import com.github.mikephil.charting.components.XAxis
@@ -86,7 +86,7 @@ class MoodChartView @JvmOverloads constructor(
         lineData: LineData,
         xLabels: List<String>,
         moodOptions: List<MoodOption>,
-        dailyEntries: List<MoodEntry?> = emptyList()
+        dailyEntries: List<MoodEntity?> = emptyList()
     ) {
         val emojiMap = moodOptions.associateBy({ it.id.toFloat() }, { it.emoji })
 

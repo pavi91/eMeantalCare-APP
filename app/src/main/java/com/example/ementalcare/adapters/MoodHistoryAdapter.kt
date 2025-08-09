@@ -1,27 +1,31 @@
+// package com.example.ementalcare.adapters
 package com.example.ementalcare.adapters
 
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.example.ementalcare.R
-import com.example.ementalcare.data.mood.MoodEntry
+import com.example.ementalcare.data.mood.MoodEntity
 import java.text.SimpleDateFormat
 import java.util.*
 
-
 class MoodHistoryAdapter(
-    private val moodHistory: MutableList<MoodEntry>
+    private val moodHistory: MutableList<MoodEntity>,
+    private val onDelete: (MoodEntity) -> Unit
 ) : RecyclerView.Adapter<MoodHistoryAdapter.MoodHistoryViewHolder>() {
 
     private val dateFormat = SimpleDateFormat("MMM dd, yyyy HH:mm", Locale.getDefault())
 
-    class MoodHistoryViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
+    inner class MoodHistoryViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
         val moodEmoji: TextView = itemView.findViewById(R.id.mood_emoji)
         val moodName: TextView = itemView.findViewById(R.id.mood_name)
         val timestamp: TextView = itemView.findViewById(R.id.mood_timestamp)
         val notes: TextView = itemView.findViewById(R.id.mood_notes)
+        // Use ImageView here — matches common item layouts which use ImageView/AppCompatImageView
+        val deleteBtn: ImageView = itemView.findViewById(R.id.mood_delete)
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): MoodHistoryViewHolder {
@@ -43,7 +47,17 @@ class MoodHistoryAdapter(
             holder.notes.visibility = View.VISIBLE
             holder.notes.text = entry.note
         }
+
+        holder.deleteBtn.setOnClickListener {
+            onDelete(entry)
+        }
     }
 
-    override fun getItemCount() = moodHistory.size
+    override fun getItemCount(): Int = moodHistory.size
+
+    fun updateList(newList: List<MoodEntity>) {
+        moodHistory.clear()
+        moodHistory.addAll(newList)
+        notifyDataSetChanged()
+    }
 }

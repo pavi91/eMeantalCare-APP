@@ -3,7 +3,7 @@ package com.example.ementalcare.viewmodel
 import android.content.Context
 import androidx.core.content.ContextCompat
 import com.example.ementalcare.R
-import com.example.ementalcare.data.mood.MoodEntry
+import com.example.ementalcare.data.mood.MoodEntity
 import com.example.ementalcare.data.mood.MoodRepository
 import com.example.ementalcare.models.MoodOption
 import com.github.mikephil.charting.data.Entry
@@ -15,12 +15,12 @@ import java.text.SimpleDateFormat
 import java.util.*
 
 /**
- * ChartData bundles the LineData, X-axis labels and the per-day MoodEntry list used by the marker.
+ * ChartData bundles the LineData, X-axis labels and the per-day MoodEntity list used by the marker.
  */
 data class ChartData(
     val lineData: LineData,
     val labels: List<String>,
-    val dailyEntries: List<MoodEntry?> // oldest -> newest, size == labels.size
+    val dailyEntries: List<MoodEntity?> // oldest -> newest, size == labels.size
 )
 
 class MoodChartController(private val context: Context, private val repo: MoodRepository) {
@@ -33,7 +33,7 @@ class MoodChartController(private val context: Context, private val repo: MoodRe
      */
     suspend fun buildWeeklyData(days: Int = 7, moodOptions: List<MoodOption>): ChartData = withContext(Dispatchers.Default) {
         // Get the latest mood per day (oldest -> newest) from repository
-        val dailyLatest: List<MoodEntry?> = repo.getLatestMoodPerDay(days) // already ordered oldest->newest
+        val dailyLatest: List<MoodEntity?> = repo.getLatestMoodPerDay(days) // already ordered oldest->newest
 
         // Build MPAndroidChart entries (x: 0..days-1, y: moodId.toFloat() or 0f if missing)
         val entries = ArrayList<Entry>(days)

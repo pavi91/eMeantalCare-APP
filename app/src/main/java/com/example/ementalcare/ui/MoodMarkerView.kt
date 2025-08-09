@@ -3,7 +3,7 @@ package com.example.ementalcare.ui
 import android.content.Context
 import android.widget.TextView
 import com.example.ementalcare.R
-import com.example.ementalcare.data.mood.MoodEntry
+import com.example.ementalcare.data.mood.MoodEntity
 import com.github.mikephil.charting.charts.LineChart
 import com.github.mikephil.charting.components.MarkerView
 import com.github.mikephil.charting.data.Entry
@@ -24,10 +24,10 @@ class MoodMarkerView(
     private val dateTv: TextView  = findViewById(R.id.marker_mood_date)
     private val noteTv: TextView  = findViewById(R.id.marker_mood_note)
 
-    private var entries: List<MoodEntry?> = emptyList()
+    private var entries: List<MoodEntity?> = emptyList()
     private var emojiMap: Map<Float, String> = emptyMap()
 
-    fun setData(entries: List<MoodEntry?>, emojiMap: Map<Float, String>) {
+    fun setData(entries: List<MoodEntity?>, emojiMap: Map<Float, String>) {
         this.entries = entries
         this.emojiMap = emojiMap
     }
