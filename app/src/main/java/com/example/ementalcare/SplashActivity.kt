@@ -67,10 +67,8 @@ class SplashActivity : AppCompatActivity() {
                     val expiryDate = sdf.parse(expiresAt)
 
                     if (expiryDate != null && expiryDate.after(java.util.Date())) {
-                        // ✅ Session is still valid
                         startActivity(Intent(this, MainActivity::class.java))
                     } else {
-                        // ❌ Expired
                         startActivity(Intent(this, AuthActivity::class.java))
                     }
                 } catch (e: Exception) {
