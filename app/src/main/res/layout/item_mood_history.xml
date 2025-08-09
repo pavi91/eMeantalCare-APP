@@ -64,6 +64,17 @@
                 android:textColor="#E2E8F0"
                 android:layout_marginTop="4dp"
                 android:visibility="gone" />
+
         </LinearLayout>
+
+        <ImageView
+            android:id="@+id/mood_delete"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:src="@drawable/ic_delete"
+            android:contentDescription="Delete"
+            android:tint="#F44336"
+            android:layout_marginStart="8dp"/>
+
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

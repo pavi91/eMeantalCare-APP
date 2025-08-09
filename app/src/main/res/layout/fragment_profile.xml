@@ -85,6 +85,31 @@
 
         </com.google.android.material.card.MaterialCardView>
 
+        <!-- Subscribe to Premium Card -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/subscribe_card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="24dp"
+            android:clickable="true"
+            android:focusable="true"
+            app:cardCornerRadius="12dp"
+            app:cardElevation="4dp"
+            android:foreground="?attr/selectableItemBackground"
+            android:background="@drawable/subscribe_card_gradient">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:gravity="center"
+                android:text="Subscribe to Premium"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                android:textColor="#FFFFFF" />
+
+        </com.google.android.material.card.MaterialCardView>
+
+
         <!-- Menu Options -->
         <TextView
             android:layout_width="wrap_content"

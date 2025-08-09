@@ -1,10 +1,10 @@
-package com.example.ementalcare.data
+package com.example.ementalcare.data.mood
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 
 @Entity(tableName = "mood_entries")
-data class MoodEntry(
+data class MoodEntity(
     @PrimaryKey(autoGenerate = true) val id: Int = 0,
     val moodId: Int,
     val moodName: String,

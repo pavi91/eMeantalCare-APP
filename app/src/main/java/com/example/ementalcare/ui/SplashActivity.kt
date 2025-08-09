@@ -1,10 +1,11 @@
-package com.example.ementalcare
+package com.example.ementalcare.ui
 
 import android.animation.ObjectAnimator
 import android.content.Intent
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.text.Html
 import android.view.View
 import android.view.animation.AccelerateDecelerateInterpolator
 import android.view.animation.LinearInterpolator
@@ -12,8 +13,13 @@ import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import com.example.ementalcare.R
 
-import io.github.jan.supabase.auth.auth
+import org.json.JSONObject
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import java.util.TimeZone
 
 
 class SplashActivity : AppCompatActivity() {
@@ -54,19 +60,19 @@ class SplashActivity : AppCompatActivity() {
             val rawJson = prefs.getString("sb-yztspeskblhshmumsksk-supabase-co-session", null)
 
             if (rawJson != null) {
-                val decodedJson = android.text.Html.fromHtml(rawJson, android.text.Html.FROM_HTML_MODE_LEGACY).toString()
+                val decodedJson = Html.fromHtml(rawJson, Html.FROM_HTML_MODE_LEGACY).toString()
 
                 try {
-                    val json = org.json.JSONObject(decodedJson)
+                    val json = JSONObject(decodedJson)
                     val accessToken = json.getString("access_token")
                     val expiresAt = json.getString("expiresAt") // e.g., "2025-08-02T10:29:32.154630Z"
 
                     // Use SimpleDateFormat (compatible with API 24+)
-                    val sdf = java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSSSS'Z'", java.util.Locale.US)
-                    sdf.timeZone = java.util.TimeZone.getTimeZone("UTC")
+                    val sdf = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSSSS'Z'", Locale.US)
+                    sdf.timeZone = TimeZone.getTimeZone("UTC")
                     val expiryDate = sdf.parse(expiresAt)
 
-                    if (expiryDate != null && expiryDate.after(java.util.Date())) {
+                    if (expiryDate != null && expiryDate.after(Date())) {
                         // ✅ Session is still valid
                         startActivity(Intent(this, MainActivity::class.java))
                     } else {

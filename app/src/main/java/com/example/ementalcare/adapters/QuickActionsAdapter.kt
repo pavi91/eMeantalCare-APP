@@ -7,7 +7,6 @@ import android.widget.ImageView
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.example.ementalcare.R
-import com.example.ementalcare.models.QuickAction
 
 data class QuickAction(
     val id: Int,
@@ -18,7 +17,7 @@ data class QuickAction(
 )
 
 class QuickActionsAdapter(
-    private val actions: List<QuickAction>
+    private val actions: List<com.example.ementalcare.adapters.QuickAction>
 ) : RecyclerView.Adapter<QuickActionsAdapter.ActionViewHolder>() {
 
     class ActionViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
