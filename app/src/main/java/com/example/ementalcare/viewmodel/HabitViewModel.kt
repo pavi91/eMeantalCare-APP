@@ -17,6 +17,7 @@ class HabitViewModel(private val repository: HabitRepository) : ViewModel() {
             list.map {
                 com.example.ementalcare.adapters.Habit(
                     id = it.id,
+                    it.supabaseId,
                     name = it.name,
                     description = it.description,
                     iconRes = it.iconRes,
@@ -31,20 +32,21 @@ class HabitViewModel(private val repository: HabitRepository) : ViewModel() {
         viewModelScope.launch {
             val updatedHabit = HabitEntity(
                 id = habit.id,
+                supabaseId = habit.supabaseId,
                 name = habit.name,
                 description = habit.description,
                 iconRes = habit.iconRes,
                 isCompleted = isCompleted,
-                streak = if (isCompleted) habit.streak + 1 else 0
+                streak = if (isCompleted) habit.streak + 1 else 0,
+                timestamp = System.currentTimeMillis()
             )
             repository.updateHabit(updatedHabit)
         }
     }
 
-    fun addHabit(name: String, description: String, icon: Int) {
+    fun addHabit(habit: HabitEntity) {
         viewModelScope.launch {
-            val newHabit = HabitEntity(name = name, description = description, iconRes = icon)
-            repository.insertHabit(newHabit)
+            repository.insertHabit(habit)
         }
     }
 

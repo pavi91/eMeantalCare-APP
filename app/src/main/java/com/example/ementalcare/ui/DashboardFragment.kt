@@ -123,9 +123,15 @@ class DashboardFragment : Fragment() {
 
     private fun setupCounsellingCard() {
         counsellingCard?.setOnClickListener {
-            Toast.makeText(requireContext(), "Counselling is for Premium users (coming soon).", Toast.LENGTH_SHORT).show()
+            val initiateSessionFragment = InitiateSessionFragment()
+
+            parentFragmentManager.beginTransaction()
+                .replace(R.id.fragment_container, initiateSessionFragment) // fragment_container = FrameLayout in your Activity
+                .addToBackStack(null) // So user can press back to return
+                .commit()
         }
     }
+
 
     private fun setupTodayStats() {
         // Use grid with 3 columns so all 3 stats are visible and share width evenly

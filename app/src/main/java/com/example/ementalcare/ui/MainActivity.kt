@@ -7,6 +7,8 @@ import android.view.View
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
 import com.example.ementalcare.R
+import com.example.ementalcare.SupabaseProvider
+import com.example.ementalcare.sync.SyncManager
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.floatingactionbutton.FloatingActionButton
@@ -15,6 +17,7 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var bottomNavigation: BottomNavigationView
     private lateinit var fabCrisis: FloatingActionButton
+    private lateinit var syncManager: SyncManager
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -28,6 +31,7 @@ class MainActivity : AppCompatActivity() {
                 )
 
         initViews()
+        initSupabase()
         setupBottomNavigation()
         setupCrisisFab()
 
@@ -39,6 +43,11 @@ class MainActivity : AppCompatActivity() {
     private fun initViews() {
         bottomNavigation = findViewById(R.id.bottom_navigation)
         fabCrisis = findViewById(R.id.fab_crisis)
+    }
+
+    private fun initSupabase() {
+        // Initialize SyncManager using the SupabaseProvider
+        syncManager = SyncManager(this, SupabaseProvider.client)
     }
 
     private fun setupBottomNavigation() {
@@ -113,4 +122,17 @@ class MainActivity : AppCompatActivity() {
             super.onBackPressed()
         }
     }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        if (::syncManager.isInitialized) {
+            syncManager.cleanup()
+        }
+    }
+
+    // Provide SyncManager to fragments
+    fun getSyncManager(): SyncManager = syncManager
+
+    // Provide direct access to Supabase client if needed by fragments
+    fun getSupabaseClient() = SupabaseProvider.client
 }

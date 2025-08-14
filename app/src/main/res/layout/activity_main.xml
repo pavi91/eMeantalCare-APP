@@ -20,7 +20,7 @@
         android:layout_height="wrap_content"
         android:layout_gravity="end|bottom"
         android:layout_marginEnd="16dp"
-        android:layout_marginBottom="96dp"
+        android:layout_marginBottom="140dp"
         android:src="@drawable/ic_crisis"
         android:contentDescription="Crisis Helpline"
         app:backgroundTint="#DC2626"

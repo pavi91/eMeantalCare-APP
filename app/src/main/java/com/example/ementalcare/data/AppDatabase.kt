@@ -14,14 +14,27 @@ import com.example.ementalcare.data.moodhistory.MoodHistoryDao
 import com.example.ementalcare.data.moodhistory.MoodHistoryEntity
 import com.example.ementalcare.data.user.UserProfileDao
 import com.example.ementalcare.data.user.UserProfileEntity
+import com.example.ementalcare.sync.SyncAction
+import com.example.ementalcare.sync.SyncActionDao
 
-@Database(entities = [HabitEntity::class, MoodEntity::class, UserProfileEntity::class, HabitHistoryEntity::class, MoodHistoryEntity::class], version = 1)
+@Database(
+    entities = [
+        HabitEntity::class,
+        MoodEntity::class,
+        UserProfileEntity::class,
+        HabitHistoryEntity::class,
+        MoodHistoryEntity::class,
+        SyncAction::class
+    ],
+    version = 6 // Incremented version for supabaseId field
+)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun habitDao(): HabitDao
     abstract fun moodDao(): MoodDao
     abstract fun userProfileDao(): UserProfileDao
     abstract fun habitHistoryDao(): HabitHistoryDao
     abstract fun moodHistoryDao(): MoodHistoryDao
+    abstract fun syncActionDao(): SyncActionDao
 
     companion object {
         @Volatile
@@ -32,7 +45,7 @@ abstract class AppDatabase : RoomDatabase() {
                 val instance = Room.databaseBuilder(
                     context.applicationContext,
                     AppDatabase::class.java,
-                    "eMentalCare.db"           // unified DB name
+                    "eMentalCare.db"
                 )
                     .fallbackToDestructiveMigration() // for now, simple migrations
                     .build()

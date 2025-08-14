@@ -20,12 +20,12 @@ object DataUtils {
 
     fun getDefaultHabits(): List<Habit> {
         return listOf(
-            Habit(1, "Sleep 8 Hours", "Get quality sleep for mental wellness", R.drawable.ic_sleep, false, 0),
-            Habit(2, "Drink Water", "Stay hydrated throughout the day", R.drawable.ic_water, false, 0),
-            Habit(3, "Exercise", "30 minutes of physical activity", R.drawable.ic_exercise, false, 0),
-            Habit(4, "Meditate", "10 minutes of mindfulness", R.drawable.ic_meditation, false, 0),
-            Habit(5, "Journal", "Write down thoughts and feelings", R.drawable.ic_journal, false, 0),
-            Habit(6, "Connect", "Reach out to friends or family", R.drawable.ic_social, false, 0)
+            Habit(1, "Sleep 8 Hours", "Get quality sleep for mental wellness", "", R.drawable.ic_sleep, false),
+            Habit(2, "Drink Water", "Stay hydrated throughout the day", "", R.drawable.ic_water, false),
+            Habit(3, "Exercise", "30 minutes of physical activity", "", R.drawable.ic_exercise, false),
+            Habit(4, "Meditate", "10 minutes of mindfulness", "", R.drawable.ic_meditation, false),
+            Habit(5, "Journal", "Write down thoughts and feelings", "", R.drawable.ic_journal, false),
+            Habit(6, "Connect", "Reach out to friends or family", "", R.drawable.ic_social, false)
         )
     }
 

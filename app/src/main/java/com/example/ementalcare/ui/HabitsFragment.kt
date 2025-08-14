@@ -20,12 +20,15 @@ import com.example.ementalcare.data.habit.HabitRepository
 import com.example.ementalcare.utils.DataUtils
 import com.example.ementalcare.viewmodel.HabitViewModel
 import com.example.ementalcare.viewmodel.HabitViewModelFactory
+import com.example.ementalcare.sync.SyncManager
+import com.example.ementalcare.sync.SyncStatus
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
+import java.util.UUID
 
 class HabitsFragment : Fragment() {
 
@@ -46,8 +49,16 @@ class HabitsFragment : Fragment() {
     private lateinit var recycler: RecyclerView       // @+id/habits_recycler
     private lateinit var fab: FloatingActionButton    // @+id/add_habit_fab
 
+    // Sync UI elements (add these to your fragment_habits.xml if not present)
+    private var syncStatusText: TextView? = null      // @+id/sync_status_text (optional)
+    private var lastSyncText: TextView? = null        // @+id/last_sync_text (optional)
+    private var pendingSyncText: TextView? = null     // @+id/pending_sync_text (optional)
+
     // Adapter
     private lateinit var adapter: HabitsAdapter
+
+    // Sync Manager
+    private var syncManager: SyncManager? = null
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -58,6 +69,9 @@ class HabitsFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        // Get SyncManager from MainActivity
+        syncManager = (activity as? MainActivity)?.getSyncManager()
+
         // Initialize views by matching IDs in fragment_habits.xml
         progressText    = view.findViewById(R.id.progress_text)
         percentageText  = view.findViewById(R.id.percentage_text)
@@ -66,54 +80,234 @@ class HabitsFragment : Fragment() {
         recycler        = view.findViewById(R.id.habits_recycler)
         fab             = view.findViewById(R.id.add_habit_fab)
 
+        // Initialize optional sync UI elements (these may not exist in your layout)
+        syncStatusText  = view.findViewById(R.id.sync_status_text)
+        lastSyncText    = view.findViewById(R.id.last_sync_text)
+        pendingSyncText = view.findViewById(R.id.pending_sync_text)
+
+        setupViews()
+        observeSyncStatus()
+        loadHabits()
+    }
+
+    private fun setupViews() {
         // Setup RecyclerView
-// inside onViewCreated, where you create the adapter:
         adapter = HabitsAdapter(
             mutableListOf(),
             onHabitToggled = { habit, isChecked ->
-                viewModel.toggleHabit(
-                    HabitEntity(habit.id, habit.name, habit.description, habit.iconRes, isChecked, habit.streak),
-                    isChecked
-                )
+                toggleHabitWithOfflineSync(habit, isChecked)
             },
             onHabitDeleted = { habit ->
-                // Optional: show a confirmation dialog here
-                viewModel.deleteHabit(
-                    HabitEntity(
-                        habit.id, habit.name,
-                        habit.description, habit.iconRes,
-                        habit.isCompleted, habit.streak
-                    )
-                )
+                confirmAndDeleteHabit(habit)
             }
         )
 
         recycler.layoutManager = LinearLayoutManager(requireContext())
         recycler.adapter = adapter
 
+        // FloatingActionButton click opens add-habit dialog
+        fab.setOnClickListener { showAddHabitDialog() }
+    }
+
+    private fun toggleHabitWithOfflineSync(habit: Habit, isChecked: Boolean) {
+        val habitEntity = HabitEntity(
+            id = habit.id,
+            supabaseId = habit.supabaseId,
+            name = habit.name,
+            description = habit.description,
+            iconRes = habit.iconRes,
+            isCompleted = isChecked,
+            streak = if (isChecked) habit.streak + 1 else maxOf(0, habit.streak - 1),
+            timestamp = System.currentTimeMillis()
+        )
+
+        lifecycleScope.launch {
+            try {
+                syncManager?.let { sync ->
+                    sync.updateHabitOffline(habitEntity)
+                    Toast.makeText(requireContext(), "Habit updated! ✓", Toast.LENGTH_SHORT).show()
+                } ?: run {
+                    // Fallback to direct database update if sync manager is not available
+                    viewModel.toggleHabit(habitEntity, isChecked)
+                    Toast.makeText(requireContext(), "Habit updated locally", Toast.LENGTH_SHORT).show()
+                }
+
+                loadHabits()
+                showPendingSyncCount()
+
+            } catch (e: Exception) {
+                Toast.makeText(requireContext(), "Failed to update habit: ${e.message}", Toast.LENGTH_LONG).show()
+            }
+        }
+    }
+
+    private fun confirmAndDeleteHabit(habit: Habit) {
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle("Delete Habit")
+            .setMessage("Are you sure you want to delete \"${habit.name}\"?")
+            .setNegativeButton("Cancel", null)
+            .setPositiveButton("Delete") { _, _ ->
+                deleteHabitWithOfflineSync(habit)
+            }
+            .show()
+    }
+
+    private fun deleteHabitWithOfflineSync(habit: Habit) {
+        lifecycleScope.launch {
+            try {
+                syncManager?.let { sync ->
+                    val supabaseId = habit.supabaseId
+                    if (supabaseId != null) {
+                        sync.deleteHabitOffline(supabaseId)
+                    } else {
+                        val habitEntity = HabitEntity(
+                            id = habit.id,
+                            supabaseId = habit.supabaseId,
+                            name = habit.name,
+                            description = habit.description,
+                            iconRes = habit.iconRes,
+                            isCompleted = habit.isCompleted,
+                            streak = habit.streak,
+                            timestamp = System.currentTimeMillis()
+                        )
+                        AppDatabase.getDatabase(requireContext()).habitDao().deleteHabit(habitEntity)
+                    }
+                } ?: run {
+                    // Fallback to direct database deletion
+                    val habitEntity = HabitEntity(
+                        id = habit.id,
+                        supabaseId = habit.supabaseId,
+                        name = habit.name,
+                        description = habit.description,
+                        iconRes = habit.iconRes,
+                        isCompleted = habit.isCompleted,
+                        streak = habit.streak,
+                        timestamp = System.currentTimeMillis()
+                    )
+                    viewModel.deleteHabit(habitEntity)
+                }
+
+                loadHabits()
+                showPendingSyncCount()
+                Toast.makeText(requireContext(), "Habit deleted", Toast.LENGTH_SHORT).show()
+
+            } catch (e: Exception) {
+                Toast.makeText(requireContext(), "Failed to delete habit: ${e.message}", Toast.LENGTH_LONG).show()
+            }
+        }
+    }
+
+    private fun loadHabits() {
         // Observe habits list and update UI
         viewLifecycleOwner.lifecycleScope.launch {
-            viewModel.habits.collectLatest { list ->
+            viewModel.habits.collectLatest { habitEntities ->
+                // Convert HabitEntity to Habit for the adapter
+                val habits = habitEntities.map { entity ->
+                    Habit(
+                        id = entity.id,
+                        supabaseId = entity.supabaseId,
+                        name = entity.name,
+                        description = entity.description,
+                        iconRes = entity.iconRes,
+                        isCompleted = entity.isCompleted,
+                        streak = entity.streak
+                    )
+                }
+
                 adapter.habits.apply {
                     clear()
-                    addAll(list)
+                    addAll(habits)
                 }
                 adapter.notifyDataSetChanged()
 
                 // Update progress UI
-                val total = list.size
-                val done  = list.count { it.isCompleted }
+                val total = habits.size
+                val done  = habits.count { it.isCompleted }
                 progressText.text = getString(R.string.habits_progress_text, done, total)
                 val pct = if (total == 0) 0 else (done * 100 / total)
                 percentageText.text = "$pct%"
                 progressBar.progress = pct
 
                 emptyMessage.isVisible = total == 0
+
+                showPendingSyncCount()
             }
         }
+    }
 
-        // FloatingActionButton click opens add-habit dialog
-        fab.setOnClickListener { showAddHabitDialog() }
+    private fun observeSyncStatus() {
+        syncManager?.let { sync ->
+            lifecycleScope.launch {
+                sync.syncStatus.collect { status ->
+                    updateSyncUI(status)
+                }
+            }
+
+            lifecycleScope.launch {
+                sync.lastSyncTime.collect { lastSync ->
+                    updateLastSyncTime(lastSync)
+                }
+            }
+        }
+    }
+
+    private fun updateSyncUI(status: SyncStatus) {
+        when (status) {
+            SyncStatus.SYNCING -> {
+                syncStatusText?.apply {
+                    visibility = View.VISIBLE
+                    text = "Syncing habits..."
+                    setTextColor(resources.getColor(R.color.blue_500, null))
+                }
+            }
+            SyncStatus.SUCCESS -> {
+                syncStatusText?.apply {
+                    visibility = View.VISIBLE
+                    text = "✓ Synced"
+                    setTextColor(resources.getColor(R.color.green_500, null))
+                }
+                syncStatusText?.postDelayed({
+                    syncStatusText?.visibility = View.GONE
+                }, 2000)
+            }
+            SyncStatus.ERROR -> {
+                syncStatusText?.apply {
+                    visibility = View.VISIBLE
+                    text = "⚠ Sync failed - will retry"
+                    setTextColor(resources.getColor(R.color.red_500, null))
+                }
+            }
+            SyncStatus.IDLE -> {
+                syncStatusText?.visibility = View.GONE
+            }
+        }
+    }
+
+    private fun updateLastSyncTime(lastSync: Long?) {
+        lastSync?.let {
+            val timeAgo = (System.currentTimeMillis() - it) / 1000 / 60
+            lastSyncText?.apply {
+                visibility = View.VISIBLE
+                text = "Last sync: ${timeAgo}m ago"
+            }
+        }
+    }
+
+    private fun showPendingSyncCount() {
+        lifecycleScope.launch {
+            syncManager?.let { sync ->
+                val pendingCount = sync.getPendingActionsCount()
+                pendingSyncText?.apply {
+                    if (pendingCount > 0) {
+                        visibility = View.VISIBLE
+                        text = "$pendingCount items waiting to sync"
+                        setTextColor(resources.getColor(R.color.warning, null))
+                    } else {
+                        visibility = View.GONE
+                    }
+                }
+            }
+        }
     }
 
     private fun showAddHabitDialog() {
@@ -162,9 +356,44 @@ class HabitsFragment : Fragment() {
                     nameLayout.error = "Name required"
                     return@setPositiveButton
                 }
-                viewModel.addHabit(name, desc, selectedIconRes)
+
+                saveHabitWithOfflineSync(name, desc, selectedIconRes)
                 dialog.dismiss()
             }
             .show()
+    }
+
+    private fun saveHabitWithOfflineSync(name: String, description: String, iconRes: Int) {
+        val supabaseId = UUID.randomUUID().toString()
+
+        val habitEntity = HabitEntity(
+            id = 0, // Room will auto-generate
+            supabaseId = supabaseId,
+            name = name,
+            description = description,
+            iconRes = iconRes,
+            isCompleted = false,
+            streak = 0,
+            timestamp = System.currentTimeMillis()
+        )
+
+        lifecycleScope.launch {
+            try {
+                syncManager?.let { sync ->
+                    sync.saveHabitOffline(habitEntity)
+                    Toast.makeText(requireContext(), "Habit saved! ✓", Toast.LENGTH_SHORT).show()
+                } ?: run {
+                    // Fallback to direct database insertion
+                    viewModel.addHabit(habitEntity)
+                    Toast.makeText(requireContext(), "Habit saved locally", Toast.LENGTH_SHORT).show()
+                }
+
+                loadHabits()
+                showPendingSyncCount()
+
+            } catch (e: Exception) {
+                Toast.makeText(requireContext(), "Failed to save habit: ${e.message}", Toast.LENGTH_LONG).show()
+            }
+        }
     }
 }

@@ -28,6 +28,39 @@
             android:textSize="16sp"
             android:textColor="#CBD5E1"
             android:layout_marginBottom="24dp" />
+        <!-- Sync Status -->
+        <TextView
+            android:id="@+id/sync_status_text"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Syncing mood data..."
+            android:textSize="14sp"
+            android:textColor="@color/blue_500"
+            android:visibility="gone"
+            android:paddingBottom="4dp" />
+
+        <!-- Last Sync -->
+        <TextView
+            android:id="@+id/last_sync_text"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Last sync: 0m ago"
+            android:textSize="12sp"
+            android:textColor="#A1A1AA"
+            android:visibility="gone"
+            android:paddingBottom="4dp" />
+
+        <!-- Pending Sync -->
+        <TextView
+            android:id="@+id/pending_sync_text"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="0 items waiting to sync"
+            android:textSize="12sp"
+            android:textColor="@color/warning"
+            android:visibility="gone"
+            android:paddingBottom="8dp" />
+
 
         <!-- Mood Selection -->
         <com.google.android.material.card.MaterialCardView

@@ -1,21 +1,28 @@
 package com.example.ementalcare.data.mood
 
-import androidx.room.Dao
-import androidx.room.Delete
-import androidx.room.Insert
-import androidx.room.Query
+import androidx.room.*
 
 @Dao
 interface MoodDao {
-    @Insert
-    suspend fun insertMood(moodEntity: MoodEntity)
 
-    @Query("SELECT * FROM mood_entries ORDER BY timestamp DESC")
-    suspend fun getAllMoods(): List<MoodEntity>
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertMood(mood: MoodEntity)
+
+    @Update
+    suspend fun updateMood(mood: MoodEntity)
 
     @Delete
-    suspend fun deleteMood(moodEntity: MoodEntity)
+    suspend fun deleteMood(mood: MoodEntity)
 
-    @Query("DELETE FROM mood_entries WHERE id = :id")
-    suspend fun deleteMoodById(id: Int)
+    @Query("DELETE FROM moods_entries WHERE supabaseId = :supabaseId")
+    suspend fun deleteMoodBySupabaseId(supabaseId: String)
+
+    @Query("SELECT * FROM moods_entries")
+    suspend fun getAllMoods(): List<MoodEntity>
+
+    @Query("SELECT * FROM moods_entries WHERE id = :id")
+    suspend fun getMoodById(id: Int): MoodEntity?
+
+    @Query("SELECT * FROM moods_entries WHERE supabaseId = :supabaseId")
+    suspend fun getMoodBySupabaseId(supabaseId: String): MoodEntity?
 }

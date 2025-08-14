@@ -2,6 +2,7 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     id("com.google.devtools.ksp")
+    id("org.jetbrains.kotlin.plugin.serialization") version "2.0.20" // Updated to stable version
 }
 
 android {
@@ -29,7 +30,8 @@ android {
     }
 
     buildFeatures {
-        viewBinding = true
+        viewBinding = true // Note: You use viewBinding, but your fragment uses dataBinding (R.id.btn_start_session). Enable dataBinding if needed.
+        dataBinding = true // Added for consistency with view binding usage
     }
 
     compileOptions {
@@ -42,7 +44,6 @@ android {
 }
 
 dependencies {
-
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)
     implementation(libs.material)
@@ -61,16 +62,13 @@ dependencies {
     implementation("io.ktor:ktor-client-okhttp:3.2.1")
     implementation("com.github.PhilJay:MPAndroidChart:v3.1.0")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.6.0")
+    implementation("androidx.navigation:navigation-fragment-ktx:2.9.3")
+    implementation("androidx.navigation:navigation-ui-ktx:2.9.3")
+    implementation("org.jetbrains.kotlin:kotlin-stdlib:1.9.22")
 
-
-    //Room
-    val room_version = "2.7.2"
-
+    // Room
+    val room_version = "2.7.0" // Downgraded to match compileSdk 35 compatibility
     implementation("androidx.room:room-runtime:$room_version")
     ksp("androidx.room:room-compiler:$room_version")
-    implementation("androidx.room:room-ktx:${room_version}")
-
-
-
-
+    implementation("androidx.room:room-ktx:$room_version")
 }

@@ -11,10 +11,11 @@ import androidx.recyclerview.widget.RecyclerView
 import com.example.ementalcare.R
 
 data class Habit(
-    val id: Int,
-    val name: String,
-    val description: String,
-    val iconRes: Int,
+    val id: Int = 0,
+    val supabaseId: String? = null,
+    val name: String = "",
+    val description: String = "",
+    val iconRes: Int = 0,
     var isCompleted: Boolean = false,
     val streak: Int = 0
 )
@@ -66,7 +67,6 @@ class HabitsAdapter(
         holder.btnDelete.setOnClickListener {
             onHabitDeleted(habit)
         }
-
     }
 
     override fun getItemCount(): Int = habits.size
