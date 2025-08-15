@@ -11,7 +11,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.example.ementalcare.R
 import com.example.ementalcare.SupabaseProvider
 import com.example.ementalcare.adapters.ChatAdapter
-import com.example.ementalcare.adapters.ChatMessage
+import com.example.ementalcare.data.ChatMessage
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 

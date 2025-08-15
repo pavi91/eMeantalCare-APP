@@ -9,11 +9,13 @@ import com.example.ementalcare.R
 import java.text.SimpleDateFormat
 import java.util.*
 
-data class ChatMessage(
-    val senderId: String,
-    val content: String,
-    val timestamp: Long = System.currentTimeMillis()
-)
+import com.example.ementalcare.data.ChatMessage
+
+//data class ChatMessage(
+//    val senderId: String,
+//    val content: String,
+//    val timestamp: Long = System.currentTimeMillis()
+//)
 
 class ChatAdapter(private val currentUserId: String) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
