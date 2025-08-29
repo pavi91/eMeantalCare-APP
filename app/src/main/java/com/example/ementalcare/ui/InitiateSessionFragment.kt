@@ -15,11 +15,11 @@ import kotlinx.coroutines.launch
 
 class InitiateSessionFragment : Fragment(R.layout.fragment_initiate_session) {
 
-    private lateinit var btnStartSession: Button
-    private lateinit var tvStatus: TextView
-    private var currentSessionId: String? = null
-    private var sessionChannel: RealtimeChannel? = null
-    private val userId: String? by lazy {
+    private lateinit var btnStartSession: Button   // start session button
+    private lateinit var tvStatus: TextView        // status message
+    private var currentSessionId: String? = null   // current session ID
+    private var sessionChannel: RealtimeChannel? = null // realtime channel for updates
+    private val userId: String? by lazy {          // current logged-in user
         SupabaseProvider.client.auth.currentUserOrNull()?.id
     }
 
@@ -28,17 +28,20 @@ class InitiateSessionFragment : Fragment(R.layout.fragment_initiate_session) {
         btnStartSession = view.findViewById(R.id.btn_start_session)
         tvStatus = view.findViewById(R.id.tv_status)
 
+        // Disable session if user not authenticated
         if (userId == null) {
             tvStatus.text = "User not authenticated"
             btnStartSession.isEnabled = false
             return
         }
 
+        // Handle session start button
         btnStartSession.setOnClickListener {
             startSession()
         }
     }
 
+    // Start new session request to Supabase
     private fun startSession() {
         lifecycleScope.launch {
             tvStatus.text = "Requesting session..."
@@ -46,13 +49,14 @@ class InitiateSessionFragment : Fragment(R.layout.fragment_initiate_session) {
             if (sessionId != null) {
                 currentSessionId = sessionId
                 tvStatus.text = "Waiting for counselor..."
-                subscribeToAcceptance(sessionId)
+                subscribeToAcceptance(sessionId) // listen for counselor acceptance
             } else {
                 tvStatus.text = "Failed to start session"
             }
         }
     }
 
+    // Listen for counselor acceptance via realtime channel
     private fun subscribeToAcceptance(sessionId: String) {
         sessionChannel = SupabaseProvider.client.channel("session_updates_$sessionId")
         SupabaseProvider.subscribeToSessionStatus(sessionId) { counselorId ->
@@ -64,6 +68,7 @@ class InitiateSessionFragment : Fragment(R.layout.fragment_initiate_session) {
                         putString("USER_ID", userId)
                     }
                 }
+                // Replace current fragment with chat
                 parentFragmentManager.beginTransaction()
                     .replace(R.id.fragment_container, chatFragment)
                     .addToBackStack(null)
@@ -72,6 +77,7 @@ class InitiateSessionFragment : Fragment(R.layout.fragment_initiate_session) {
         }
     }
 
+    // Cleanup channel when view destroyed
     override fun onDestroyView() {
         super.onDestroyView()
         lifecycleScope.launch {

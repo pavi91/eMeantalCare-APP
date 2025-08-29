@@ -1,8 +1,9 @@
+// Message.kt
 package com.example.ementalcare.data
 
 import kotlinx.serialization.Serializable
 
-
+// Network/DB representation of a message (matches remote schema)
 @Serializable
 data class Message(
     val id: String? = null,

@@ -40,6 +40,7 @@ class MoodFragment : Fragment() {
 
     private var syncManager: SyncManager? = null
 
+    // Available moods
     private val moodOptions = listOf(
         MoodOption(1, "Happy",   "😄", R.color.green_500),
         MoodOption(2, "Sad",     "😢", R.color.blue_500),
@@ -56,7 +57,7 @@ class MoodFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        syncManager = (activity as? MainActivity)?.getSyncManager()
+        syncManager = (activity as? MainActivity)?.getSyncManager() // Get sync manager from activity
 
         setupViews()
         observeSyncStatus()
@@ -69,12 +70,14 @@ class MoodFragment : Fragment() {
     }
 
     private fun setupViews() {
+        // Mood selector grid
         moodSelectorAdapter = MoodSelectorAdapter(moodOptions) { selectedMood = it }
         binding.moodSelector.apply {
             layoutManager = GridLayoutManager(requireContext(), 3)
             adapter = moodSelectorAdapter
         }
 
+        // Mood history list
         moodHistoryAdapter = MoodHistoryAdapter(moodHistoryList) { entryToDelete ->
             confirmAndDeleteMood(entryToDelete)
         }
@@ -83,11 +86,13 @@ class MoodFragment : Fragment() {
             adapter = moodHistoryAdapter
         }
 
+        // Save button
         binding.saveMoodBtn.setOnClickListener {
             saveMoodWithOfflineSync()
         }
     }
 
+    // Save mood locally + queue sync
     private fun saveMoodWithOfflineSync() {
         val mood = selectedMood
         val note = binding.notesInput.text.toString().trim()
@@ -113,29 +118,27 @@ class MoodFragment : Fragment() {
         lifecycleScope.launch {
             try {
                 syncManager?.let { sync ->
-                    sync.saveMoodOffline(entry)
-
+                    sync.saveMoodOffline(entry) // Save for later sync
                     Toast.makeText(requireContext(), "Mood saved! ✓", Toast.LENGTH_SHORT).show()
-
-                    selectedMood = null
-                    moodSelectorAdapter.notifyDataSetChanged()
-                    binding.notesInput.text = null
-
-                    loadMoodHistory()
-                    refreshChart()
-
                 } ?: run {
+                    // Fallback: local DB only
                     AppDatabase.getDatabase(requireContext()).moodDao().insertMood(entry)
                     Toast.makeText(requireContext(), "Mood saved locally", Toast.LENGTH_SHORT).show()
-                    loadMoodHistory()
-                    refreshChart()
                 }
+
+                // Reset UI + refresh data
+                selectedMood = null
+                moodSelectorAdapter.notifyDataSetChanged()
+                binding.notesInput.text = null
+                loadMoodHistory()
+                refreshChart()
             } catch (e: Exception) {
                 Toast.makeText(requireContext(), "Failed to save mood: ${e.message}", Toast.LENGTH_LONG).show()
             }
         }
     }
 
+    // Ask before deleting mood
     private fun confirmAndDeleteMood(entry: MoodEntity) {
         MaterialAlertDialogBuilder(requireContext())
             .setTitle("Delete entry")
@@ -145,12 +148,8 @@ class MoodFragment : Fragment() {
                 lifecycleScope.launch {
                     try {
                         syncManager?.let { sync ->
-                            val supabaseId = entry.supabaseId
-                            if (supabaseId != null) {
-                                sync.deleteMoodOffline(supabaseId)
-                            } else {
-                                AppDatabase.getDatabase(requireContext()).moodDao().deleteMood(entry)
-                            }
+                            entry.supabaseId?.let { sync.deleteMoodOffline(it) }
+                                ?: AppDatabase.getDatabase(requireContext()).moodDao().deleteMood(entry)
                         } ?: run {
                             AppDatabase.getDatabase(requireContext()).moodDao().deleteMood(entry)
                         }
@@ -166,54 +165,42 @@ class MoodFragment : Fragment() {
             .show()
     }
 
+    // Observe sync state & last sync time
     private fun observeSyncStatus() {
         syncManager?.let { sync ->
             lifecycleScope.launch {
-                sync.syncStatus.collect { status ->
-                    updateSyncUI(status)
-                }
+                sync.syncStatus.collect { updateSyncUI(it) }
             }
-
             lifecycleScope.launch {
-                sync.lastSyncTime.collect { lastSync ->
-                    updateLastSyncTime(lastSync)
-                }
+                sync.lastSyncTime.collect { updateLastSyncTime(it) }
             }
         }
     }
 
+    // Show sync progress messages
     private fun updateSyncUI(status: SyncStatus) {
         when (status) {
-            SyncStatus.SYNCING -> {
-                binding.syncStatusText?.apply {
-                    visibility = View.VISIBLE
-                    text = "Syncing mood data..."
-                    setTextColor(resources.getColor(R.color.blue_500, null))
-                }
+            SyncStatus.SYNCING -> binding.syncStatusText?.apply {
+                visibility = View.VISIBLE
+                text = "Syncing mood data..."
+                setTextColor(resources.getColor(R.color.blue_500, null))
             }
-            SyncStatus.SUCCESS -> {
-                binding.syncStatusText?.apply {
-                    visibility = View.VISIBLE
-                    text = "✓ Synced"
-                    setTextColor(resources.getColor(R.color.green_500, null))
-                }
-                binding.syncStatusText?.postDelayed({
-                    binding.syncStatusText?.visibility = View.GONE
-                }, 2000)
+            SyncStatus.SUCCESS -> binding.syncStatusText?.apply {
+                visibility = View.VISIBLE
+                text = "✓ Synced"
+                setTextColor(resources.getColor(R.color.green_500, null))
+                postDelayed({ visibility = View.GONE }, 2000)
             }
-            SyncStatus.ERROR -> {
-                binding.syncStatusText?.apply {
-                    visibility = View.VISIBLE
-                    text = "⚠ Sync failed - will retry"
-                    setTextColor(resources.getColor(R.color.red_500, null))
-                }
+            SyncStatus.ERROR -> binding.syncStatusText?.apply {
+                visibility = View.VISIBLE
+                text = "⚠ Sync failed - will retry"
+                setTextColor(resources.getColor(R.color.red_500, null))
             }
-            SyncStatus.IDLE -> {
-                binding.syncStatusText?.visibility = View.GONE
-            }
+            SyncStatus.IDLE -> binding.syncStatusText?.visibility = View.GONE
         }
     }
 
+    // Show last sync time in minutes
     private fun updateLastSyncTime(lastSync: Long?) {
         lastSync?.let {
             val timeAgo = (System.currentTimeMillis() - it) / 1000 / 60
@@ -224,6 +211,7 @@ class MoodFragment : Fragment() {
         }
     }
 
+    // Load mood history from DB
     private fun loadMoodHistory() {
         lifecycleScope.launch {
             val moods = AppDatabase.getDatabase(requireContext()).moodDao().getAllMoods()
@@ -232,11 +220,11 @@ class MoodFragment : Fragment() {
                 addAll(moods)
             }
             moodHistoryAdapter.notifyDataSetChanged()
-
             showPendingSyncCount()
         }
     }
 
+    // Show number of unsynced items
     private fun showPendingSyncCount() {
         lifecycleScope.launch {
             syncManager?.let { sync ->
@@ -254,6 +242,7 @@ class MoodFragment : Fragment() {
         }
     }
 
+    // Update mood chart
     private fun refreshChart(scrollToChartAfter: Boolean = false) {
         lifecycleScope.launch {
             val data = chartController.buildWeeklyData(days = 7, moodOptions = moodOptions)
@@ -264,10 +253,10 @@ class MoodFragment : Fragment() {
                 dailyEntries = data.dailyEntries
             )
 
+            // Auto-scroll to chart if requested
             if (arguments?.getBoolean("scrollToChart") == true || scrollToChartAfter) {
                 binding.root.post {
-                    val chartTop = binding.moodChartView.top
-                    binding.root.smoothScrollTo(0, chartTop)
+                    binding.root.smoothScrollTo(0, binding.moodChartView.top)
                 }
                 arguments?.putBoolean("scrollToChart", false)
             }

@@ -1,3 +1,4 @@
+// ui/ChatFragment.kt
 package com.example.ementalcare.ui
 
 import android.os.Bundle
@@ -15,8 +16,7 @@ import com.example.ementalcare.data.ChatMessage
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 
-
-
+// Fragment for chat session UI and sending/receiving messages
 class ChatFragment : Fragment(R.layout.fragment_chat) {
 
     private lateinit var rvMessages: RecyclerView
@@ -27,14 +27,13 @@ class ChatFragment : Fragment(R.layout.fragment_chat) {
     private var sessionId: String? = null
     private var userId: String? = null
 
+    // bind views, subscribe to messages and handle send
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-
         rvMessages = view.findViewById(R.id.rv_messages)
         etMessage = view.findViewById(R.id.et_message)
         btnSend = view.findViewById(R.id.btn_send)
 
-        // Get arguments from the fragment transaction
         sessionId = arguments?.getString("SESSION_ID")
         userId = arguments?.getString("USER_ID")
 
@@ -42,7 +41,6 @@ class ChatFragment : Fragment(R.layout.fragment_chat) {
         rvMessages.layoutManager = LinearLayoutManager(requireContext())
         rvMessages.adapter = adapter
 
-        // Subscribe to messages from Supabase
         sessionId?.let { sid ->
             SupabaseProvider.subscribeToMessages(sid) { message ->
                 requireActivity().runOnUiThread {
@@ -52,7 +50,6 @@ class ChatFragment : Fragment(R.layout.fragment_chat) {
             }
         }
 
-        // Sending a message
         btnSend.setOnClickListener {
             val msg = etMessage.text.toString().trim()
             if (msg.isNotEmpty() && sessionId != null && userId != null) {

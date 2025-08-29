@@ -38,8 +38,10 @@ import java.util.*
 
 private const val TAG = "DashboardFragment"
 
+// Fragment subclass (inheritance) representing the main dashboard screen.
 class DashboardFragment : Fragment() {
 
+    // encapsulated UI references (nullable to avoid leaks)
     private var greetingText: TextView? = null
     private var profileCard: MaterialCardView? = null
     private var moodQuickLog: MaterialCardView? = null
@@ -50,19 +52,24 @@ class DashboardFragment : Fragment() {
     private var quickActionsRecycler: RecyclerView? = null
     private var recentActivityRecycler: RecyclerView? = null
 
+    // adapters held as properties (composition)
     private var todayStatsAdapter: TodayStatsAdapter? = null
     private var quickActionsAdapter: QuickActionsAdapter? = null
     private var recentActivityAdapter: RecentActivityAdapter? = null
 
+    // repositories used for data access (composition, repository pattern)
     private lateinit var moodRepo: MoodRepository
     private val subRepo by lazy { UserSubscriptionRepository(requireContext()) }
 
+    // inflate fragment view
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?) =
         inflater.inflate(R.layout.fragment_dashboard, container, false)
 
+    // bind views, setup UI and start loading data
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        // bind UI elements
         greetingText = view.findViewById(R.id.greeting_text)
         profileCard = view.findViewById(R.id.profile_card)
         moodQuickLog = view.findViewById(R.id.mood_quick_log)
@@ -75,24 +82,20 @@ class DashboardFragment : Fragment() {
 
         moodRepo = MoodRepository(requireContext())
 
+        // initialize UI pieces and data loading
         setupGreeting()
         setupProfileNavigation()
         setupQuickMoodLog()
-
-        // start counselling locked; observer will unlock when subscription is active
         setupCounsellingCard()
-
         setupTodayStats()
         setupQuickActions()
         setupRecentActivity()
-
         loadLiveStats()
         loadRecentActivity()
-
-        // Observe subscription state and update counselling card lock/unlock
-        observeSubscriptionForCounselling()
+        observeSubscriptionForCounselling() // lifecycle-aware observer
     }
 
+    // setup greeting text using local profile (small business logic)
     private fun setupGreeting() {
         lifecycleScope.launch {
             val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
@@ -103,12 +106,13 @@ class DashboardFragment : Fragment() {
             }
 
             val dao = AppDatabase.getDatabase(requireContext()).userProfileDao()
-            val profile = withContext(Dispatchers.IO) { dao.getProfile() }
+            val profile = withContext(Dispatchers.IO) { dao.getProfile() } // IO-bound read
             val namePart = profile?.name?.takeIf { it.isNotBlank() }?.let { ", $it" } ?: ""
             greetingText?.text = "$greeting$namePart!"
         }
     }
 
+    // wire profile card tap to navigate to profile tab (encapsulation of navigation logic)
     private fun setupProfileNavigation() {
         profileCard?.setOnClickListener {
             (activity as? MainActivity)?.findViewById<BottomNavigationView>(R.id.bottom_navigation)
@@ -122,6 +126,7 @@ class DashboardFragment : Fragment() {
         }
     }
 
+    // navigate to mood tab when quick log tapped
     private fun setupQuickMoodLog() {
         moodQuickLog?.setOnClickListener {
             (activity as? MainActivity)?.findViewById<BottomNavigationView>(R.id.bottom_navigation)
@@ -129,18 +134,19 @@ class DashboardFragment : Fragment() {
         }
     }
 
+    // initialize counselling card as locked; subscription observer will change state
     private fun setupCounsellingCard() {
-        // Start locked by default; observer will update state.
         setCounsellingLocked(true)
     }
 
     /**
-     * Observe the user's subscription (from local Room) and lock/unlock counselling accordingly.
-     * Will fetch the cached profile id from Room, then collect the subscription Flow for that profile.
+     * Observe subscription state for the current profile and lock/unlock counselling.
+     * - Uses lifecycleScope + repeatOnLifecycle for lifecycle-aware collection (robustness).
+     * - Demonstrates composition (uses subRepo) and encapsulation.
      */
     private fun observeSubscriptionForCounselling() {
         lifecycleScope.launch {
-            // fetch current profile id from Room (IO)
+            // fetch profile from Room on IO dispatcher
             val profile = withContext(Dispatchers.IO) {
                 try {
                     AppDatabase.getDatabase(requireContext()).userProfileDao().getProfile()
@@ -151,7 +157,7 @@ class DashboardFragment : Fragment() {
             }
 
             if (profile == null) {
-                // no profile -> keep counselling locked and prompt to sign in when tapped
+                // no profile => keep locked and prompt sign-in (polymorphic UI behavior via click)
                 setCounsellingLocked(true)
                 counsellingCard?.setOnClickListener {
                     Toast.makeText(requireContext(), "Sign in and subscribe to unlock counselling.", Toast.LENGTH_SHORT).show()
@@ -159,7 +165,7 @@ class DashboardFragment : Fragment() {
                 return@launch
             }
 
-            // collect subscription flow lifecycle-aware
+            // collect subscription flow in lifecycle-aware manner
             lifecycleScope.launch {
                 repeatOnLifecycle(Lifecycle.State.STARTED) {
                     subRepo.getSubscriptionForProfileFlow(profile.userId).collect { sub ->
@@ -171,8 +177,7 @@ class DashboardFragment : Fragment() {
                                 else -> 0L
                             }
                             val isActive = (sub?.isActive == true) && (expiresMillis > System.currentTimeMillis())
-                            // unlock if active, otherwise lock
-                            setCounsellingLocked(!isActive)
+                            setCounsellingLocked(!isActive) // update UI based on subscription
                         } catch (t: Throwable) {
                             Log.w(TAG, "Error evaluating subscription state", t)
                             setCounsellingLocked(true)
@@ -183,6 +188,7 @@ class DashboardFragment : Fragment() {
         }
     }
 
+    // toggle counselling card UI between locked/unlocked states
     private fun setCounsellingLocked(locked: Boolean) {
         requireActivity().runOnUiThread {
             if (locked) {
@@ -207,6 +213,7 @@ class DashboardFragment : Fragment() {
         }
     }
 
+    // configure today stats RecyclerView and adapter
     private fun setupTodayStats() {
         todayStatsRecycler?.layoutManager = GridLayoutManager(requireContext(), 3, GridLayoutManager.VERTICAL, false)
         val startStats = mutableListOf(
@@ -218,6 +225,7 @@ class DashboardFragment : Fragment() {
         todayStatsRecycler?.adapter = todayStatsAdapter
     }
 
+    // configure quick actions list and attach navigation callbacks (uses AdapterQuickAction)
     private fun setupQuickActions() {
         quickActionsRecycler?.layoutManager = LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false)
 
@@ -250,6 +258,7 @@ class DashboardFragment : Fragment() {
         quickActionsRecycler?.adapter = quickActionsAdapter
     }
 
+    // setup recent activity list and delete handlers (composition: uses RecentActivityAdapter)
     private fun setupRecentActivity() {
         recentActivityRecycler?.layoutManager = LinearLayoutManager(requireContext())
         recentActivityAdapter = RecentActivityAdapter(mutableListOf()) { item ->
@@ -261,6 +270,7 @@ class DashboardFragment : Fragment() {
         recentActivityRecycler?.adapter = recentActivityAdapter
     }
 
+    // confirm and delete mood entry from DB (encapsulated user confirmation)
     private fun confirmAndDeleteMood(entry: MoodEntity) {
         MaterialAlertDialogBuilder(requireContext())
             .setTitle("Delete entry")
@@ -280,6 +290,7 @@ class DashboardFragment : Fragment() {
             .show()
     }
 
+    // confirm and delete habit entry from DB
     private fun confirmAndDeleteHabit(habit: HabitEntity) {
         MaterialAlertDialogBuilder(requireContext())
             .setTitle("Delete habit")
@@ -299,6 +310,11 @@ class DashboardFragment : Fragment() {
             .show()
     }
 
+    /**
+     * Load live stats (moods today, habits done, streak).
+     * - Uses coroutines for background DB calls.
+     * - Demonstrates separation of concerns: UI update on Main, data fetch on IO.
+     */
     private fun loadLiveStats() {
         lifecycleScope.launch {
             val db = AppDatabase.getDatabase(requireContext())
@@ -340,11 +356,15 @@ class DashboardFragment : Fragment() {
             )
 
             withContext(Dispatchers.Main) {
-                todayStatsAdapter?.updateStats(stats)
+                todayStatsAdapter?.updateStats(stats) // update UI on main thread
             }
         }
     }
 
+    /**
+     * Load recent activities (latest moods and completed habits).
+     * - Builds mixed list of sealed RecentActivityItem (uses polymorphism via sealed class).
+     */
     private fun loadRecentActivity() {
         lifecycleScope.launch {
             val db = AppDatabase.getDatabase(requireContext())
@@ -381,6 +401,7 @@ class DashboardFragment : Fragment() {
         }
     }
 
+    // clear view references to avoid leaks (good lifecycle practice)
     override fun onDestroyView() {
         super.onDestroyView()
         greetingText = null

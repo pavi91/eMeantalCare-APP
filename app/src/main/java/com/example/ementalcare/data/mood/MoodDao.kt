@@ -1,10 +1,11 @@
+// data/mood/MoodDao.kt
 package com.example.ementalcare.data.mood
 
 import androidx.room.*
 
+// DAO for mood operations
 @Dao
 interface MoodDao {
-
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertMood(mood: MoodEntity)
 

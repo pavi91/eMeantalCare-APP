@@ -1,3 +1,4 @@
+// viewmodel/HabitViewModel.kt
 package com.example.ementalcare.viewmodel
 
 import androidx.lifecycle.ViewModel
@@ -9,15 +10,16 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
+// ViewModel exposing habit list and CRUD actions
 class HabitViewModel(private val repository: HabitRepository) : ViewModel() {
 
-    // Map HabitEntity to UI Habit model (adapter expects Habit, not HabitEntity)
+    // mapped flow from HabitEntity -> UI Habit
     val habits = repository.getAllHabits()
         .map { list ->
             list.map {
                 com.example.ementalcare.adapters.Habit(
                     id = it.id,
-                    it.supabaseId,
+                    supabaseId = it.supabaseId,
                     name = it.name,
                     description = it.description,
                     iconRes = it.iconRes,
@@ -28,6 +30,7 @@ class HabitViewModel(private val repository: HabitRepository) : ViewModel() {
         }
         .stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
 
+    // toggle completion state and persist
     fun toggleHabit(habit: HabitEntity, isCompleted: Boolean) {
         viewModelScope.launch {
             val updatedHabit = HabitEntity(
@@ -44,15 +47,13 @@ class HabitViewModel(private val repository: HabitRepository) : ViewModel() {
         }
     }
 
+    // add new habit
     fun addHabit(habit: HabitEntity) {
-        viewModelScope.launch {
-            repository.insertHabit(habit)
-        }
+        viewModelScope.launch { repository.insertHabit(habit) }
     }
 
+    // delete habit
     fun deleteHabit(habitEntity: HabitEntity) {
-        viewModelScope.launch {
-            repository.deleteHabit(habitEntity)
-        }
+        viewModelScope.launch { repository.deleteHabit(habitEntity) }
     }
 }

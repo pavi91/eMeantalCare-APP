@@ -4,6 +4,7 @@ package com.example.ementalcare.data.habit
 import androidx.room.*
 import kotlinx.coroutines.flow.Flow
 
+// DAO interface for habit database operations
 @Dao
 interface HabitDao {
     @Query("SELECT * FROM habit_entries")
@@ -30,7 +31,6 @@ interface HabitDao {
     @Query("DELETE FROM habit_entries WHERE supabaseId = :supabaseId")
     suspend fun deleteHabitBySupabaseId(supabaseId: String)
 
-    // Additional useful queries for sync operations
     @Query("SELECT * FROM habit_entries WHERE supabaseId IS NULL")
     suspend fun getUnSyncedHabits(): List<HabitEntity>
 

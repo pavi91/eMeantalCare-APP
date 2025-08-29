@@ -1,4 +1,4 @@
-// HabitHistoryDao.kt
+// data/habithistory/HabitHistoryDao.kt
 package com.example.ementalcare.data.habithistory
 
 import androidx.room.Dao
@@ -6,9 +6,9 @@ import androidx.room.Insert
 import androidx.room.Query
 import kotlinx.coroutines.flow.Flow
 
+// DAO for habit history
 @Dao
 interface HabitHistoryDao {
-
     @Insert
     suspend fun insert(history: HabitHistoryEntity)
 

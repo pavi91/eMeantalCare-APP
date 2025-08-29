@@ -29,38 +29,37 @@ class SubscriptionStatusActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_subscription_status)
 
+        // Setup toolbar
         toolbar = findViewById(R.id.status_toolbar)
         setSupportActionBar(toolbar)
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
         toolbar.setNavigationOnClickListener { onBackPressed() }
 
+        // UI references
         planNameText = findViewById(R.id.text_plan_name)
         startedAtText = findViewById(R.id.text_started_at)
         expiresAtText = findViewById(R.id.text_expires_at)
         statusText = findViewById(R.id.text_status)
         btnCancel = findViewById(R.id.btn_cancel_subscription)
 
-        // Observe subscription StateFlow
+        // Observe subscription details
         lifecycleScope.launchWhenStarted {
             vm.subscription.collectLatest { sub ->
                 if (sub == null) {
+                    // Not subscribed
                     planNameText.text = "Not subscribed"
                     startedAtText.text = "-"
                     expiresAtText.text = "-"
                     statusText.text = "Inactive"
                     btnCancel.isEnabled = false
                 } else {
+                    // Show subscription details
                     planNameText.text = sub.planName ?: "Unknown plan"
                     val fmt = SimpleDateFormat("dd MMM yyyy", Locale.getDefault())
-
-                    // startedAt & expiresAt are Long? (epoch millis). Show '-' when null or zero.
                     val startedMillis = sub.startedAt ?: 0L
                     val expiresMillis = sub.expiresAt ?: 0L
-
                     startedAtText.text = if (startedMillis > 0L) fmt.format(Date(startedMillis)) else "-"
                     expiresAtText.text = if (expiresMillis > 0L) fmt.format(Date(expiresMillis)) else "-"
-
-                    // active if flagged active and expires in the future
                     val isActive = sub.isActive && expiresMillis > System.currentTimeMillis()
                     statusText.text = if (isActive) "Active" else "Expired"
                     btnCancel.isEnabled = true
@@ -68,16 +67,14 @@ class SubscriptionStatusActivity : AppCompatActivity() {
             }
         }
 
+        // Cancel subscription button
         btnCancel.setOnClickListener {
             btnCancel.isEnabled = false
             vm.cancelSubscription { ok, err ->
                 runOnUiThread {
                     btnCancel.isEnabled = true
-                    if (ok) {
-                        finish()
-                    } else {
-                        Toast.makeText(this, err ?: "Failed to cancel", Toast.LENGTH_SHORT).show()
-                    }
+                    if (ok) finish()
+                    else Toast.makeText(this, err ?: "Failed to cancel", Toast.LENGTH_SHORT).show()
                 }
             }
         }

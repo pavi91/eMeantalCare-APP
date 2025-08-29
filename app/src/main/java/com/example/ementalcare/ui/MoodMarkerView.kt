@@ -19,23 +19,28 @@ class MoodMarkerView(
     layoutRes: Int
 ) : MarkerView(context, layoutRes) {
 
+    // UI elements in marker popup
     private val emojiTv: TextView = findViewById(R.id.marker_emoji)
     private val nameTv: TextView  = findViewById(R.id.marker_mood_name)
     private val dateTv: TextView  = findViewById(R.id.marker_mood_date)
     private val noteTv: TextView  = findViewById(R.id.marker_mood_note)
 
+    // Data for mapping mood IDs to emojis and entries
     private var entries: List<MoodEntity?> = emptyList()
     private var emojiMap: Map<Float, String> = emptyMap()
 
+    // Pass mood data and emoji mapping
     fun setData(entries: List<MoodEntity?>, emojiMap: Map<Float, String>) {
         this.entries = entries
         this.emojiMap = emojiMap
     }
 
+    // Update marker content when user taps chart point
     override fun refreshContent(e: Entry?, highlight: Highlight?) {
         super.refreshContent(e, highlight)
         val idx = e?.x?.toInt() ?: -1
         val mood = entries.getOrNull(idx)
+
         if (mood != null) {
             emojiTv.text = emojiMap[mood.moodId.toFloat()] ?: mood.moodEmoji
             nameTv.text  = mood.moodName ?: ""
@@ -55,37 +60,32 @@ class MoodMarkerView(
         }
     }
 
-    override fun getOffset(): MPPointF {
-        // center above
-        return MPPointF(-width / 2f, -height - dp(8f))
-    }
+    // Default offset: center above point
+    override fun getOffset(): MPPointF =
+        MPPointF(-width / 2f, -height - dp(8f))
 
+    // Adjust marker position so it stays inside chart bounds
     override fun getOffsetForDrawingAtPoint(xPos: Float, yPos: Float): MPPointF {
         val base = getOffset()
         var offX = base.x
         var offY = base.y
 
-        // get actual chart view
         val chart = chartView as? LineChart
         if (chart != null) {
-            // content bounds
             val left = chart.viewPortHandler.contentLeft()
             val right = chart.viewPortHandler.contentRight()
             val top = chart.viewPortHandler.contentTop()
 
-            // clamp horizontally
             if (xPos + offX < left) {
                 offX = left - xPos + dp(4f)
             } else if (xPos + offX + width > right) {
                 offX = right - xPos - width - dp(4f)
             }
 
-            // clamp vertically (only top)
             if (yPos + offY < top) {
                 offY = top - yPos + dp(4f)
             }
         }
-
         return MPPointF(offX, offY)
     }
 

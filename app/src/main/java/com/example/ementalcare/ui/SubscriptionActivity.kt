@@ -26,11 +26,13 @@ class SubscriptionActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_subscription)
 
+        // Setup toolbar with back navigation
         toolbar = findViewById(R.id.subscription_toolbar)
         setSupportActionBar(toolbar)
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
         toolbar.setNavigationOnClickListener { onBackPressed() }
 
+        // Subscription plan cards
         cardBasic = findViewById(R.id.card_plan_basic)
         cardMonthly = findViewById(R.id.card_plan_monthly)
         cardYearly = findViewById(R.id.card_plan_yearly)
@@ -39,10 +41,9 @@ class SubscriptionActivity : AppCompatActivity() {
         cardMonthly.setOnClickListener { confirmAndSubscribe("Monthly", 30, "Monthly plan — 30 days") }
         cardYearly.setOnClickListener { confirmAndSubscribe("Yearly", 365, "Annual plan — 365 days") }
 
-        // observe subscription state to optionally close activity after subscribing
+        // Observe subscription updates
         lifecycleScope.launch {
             vm.subscription.collectLatest { sub ->
-                // when sub becomes non-null & active, show a toast and finish (optional)
                 if (sub != null && sub.isActive) {
                     Toast.makeText(this@SubscriptionActivity, "Subscribed: ${sub.planName}", Toast.LENGTH_SHORT).show()
                     finish()
@@ -51,6 +52,7 @@ class SubscriptionActivity : AppCompatActivity() {
         }
     }
 
+    // Ask confirmation before subscribing
     private fun confirmAndSubscribe(planName: String, durationDays: Int, summary: String) {
         MaterialAlertDialogBuilder(this)
             .setTitle("Confirm Subscription")
@@ -59,11 +61,8 @@ class SubscriptionActivity : AppCompatActivity() {
             .setPositiveButton("Subscribe") { _, _ ->
                 vm.subscribeToPlan(planName, durationDays) { ok, err ->
                     runOnUiThread {
-                        if (ok) {
-                            Toast.makeText(this, "Subscribed to $planName", Toast.LENGTH_SHORT).show()
-                        } else {
-                            Toast.makeText(this, "Failed: ${err ?: "unknown"}", Toast.LENGTH_SHORT).show()
-                        }
+                        if (ok) Toast.makeText(this, "Subscribed to $planName", Toast.LENGTH_SHORT).show()
+                        else Toast.makeText(this, "Failed: ${err ?: "unknown"}", Toast.LENGTH_SHORT).show()
                     }
                 }
             }

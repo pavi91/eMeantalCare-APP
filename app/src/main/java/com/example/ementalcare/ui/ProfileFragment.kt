@@ -25,16 +25,16 @@ import java.util.*
 
 class ProfileFragment : Fragment() {
 
+    // UI references
     private lateinit var userNameText: TextView
     private lateinit var userEmailText: TextView
     private lateinit var settingsCard: MaterialCardView
     private lateinit var privacyCard: MaterialCardView
     private lateinit var logoutBtn: MaterialButton
-
     private var subscribeCard: MaterialCardView? = null
     private var subscribeInnerText: TextView? = null
 
-    // Repository that provides Flow<Subscription?> for a profile id
+    // Repo for subscription state
     private val subRepo by lazy { UserSubscriptionRepository(requireContext()) }
 
     private val supabase get() = SupabaseProvider.client
@@ -45,8 +45,7 @@ class ProfileFragment : Fragment() {
     ): View? = inflater.inflate(R.layout.fragment_profile, container, false)
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        super.onViewCreated(view, savedInstanceState)
-
+        // Bind views
         userNameText  = view.findViewById(R.id.user_name_text)
         userEmailText = view.findViewById(R.id.user_email_text)
         settingsCard  = view.findViewById(R.id.settings_card)
@@ -59,77 +58,59 @@ class ProfileFragment : Fragment() {
         subscribeCard?.isEnabled = true
         subscribeInnerText?.text = getString(R.string.subscribe)
 
-        // Load and display profile header (from Supabase session if available; otherwise from local DB).
+        // Load profile (Supabase if logged in, else Room cache)
         lifecycleScope.launch {
             val currentUser = supabase.auth.currentSessionOrNull()?.user
             if (currentUser != null) {
-                // Use Supabase session user
                 val meta = currentUser.userMetadata
                 val remoteName = meta?.get("username")?.jsonPrimitive?.contentOrNull.orEmpty()
-                val entity = UserProfileEntity(
-                    userId = currentUser.id,
-                    name   = remoteName,
-                    email  = currentUser.email.orEmpty()
-                )
-                // Persist locally
-                withContext(Dispatchers.IO) { dao.upsertProfile(entity) }
+                val entity = UserProfileEntity(currentUser.id, remoteName, currentUser.email.orEmpty())
 
-                // Update UI
-                withContext(Dispatchers.Main) {
+                withContext(Dispatchers.IO) { dao.upsertProfile(entity) } // persist locally
+                withContext(Dispatchers.Main) { // update UI
                     userNameText.text  = entity.name
                     userEmailText.text = entity.email
-                    subscribeCard?.isEnabled = true
                 }
-
-                // Start observing subscription for this profile id
-                observeSubscription(entity.userId)
+                observeSubscription(entity.userId) // monitor subscription
 
             } else {
-                // No current session — try to load cached profile from Room
+                // Fallback to cached profile
                 val cached = withContext(Dispatchers.IO) { dao.getProfile() }
                 if (cached != null) {
                     withContext(Dispatchers.Main) {
                         userNameText.text  = cached.name
                         userEmailText.text = cached.email
-                        subscribeCard?.isEnabled = true
                     }
                     observeSubscription(cached.userId)
                 }
             }
         }
 
-        settingsCard.setOnClickListener {
-            // TODO: launch App Settings
-        }
-        privacyCard.setOnClickListener {
-            // TODO: launch Privacy & Security activity
-        }
+        // Placeholder actions
+        settingsCard.setOnClickListener { /* TODO */ }
+        privacyCard.setOnClickListener { /* TODO */ }
 
+        // Logout clears session + profile
         logoutBtn.setOnClickListener {
             lifecycleScope.launch {
                 try { supabase.auth.signOut() } catch (_: Throwable) {}
                 withContext(Dispatchers.IO) { dao.clearProfile() }
                 withContext(Dispatchers.Main) {
-                    startActivity(
-                        Intent(requireActivity(), AuthActivity::class.java)
-                            .apply { flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK }
-                    )
+                    startActivity(Intent(requireActivity(), AuthActivity::class.java)
+                        .apply { flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK })
                     requireActivity().finish()
                 }
             }
         }
     }
 
-    /**
-     * Observe subscription state for [profileId] and update UI accordingly.
-     * Uses repeatOnLifecycle so the flow is collected only while fragment is STARTED.
-     */
+    // Collect subscription flow and update UI state
     private fun observeSubscription(profileId: String) {
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 subRepo.getSubscriptionForProfileFlow(profileId).collect { sub ->
                     val now = System.currentTimeMillis()
-                    val expiresMillis: Long = when (val exp = sub?.expiresAt) {
+                    val expiresMillis = when (val exp = sub?.expiresAt) {
                         is Date -> exp.time
                         is Long -> exp
                         is Number -> exp.toLong()
@@ -140,16 +121,12 @@ class ProfileFragment : Fragment() {
 
                     withContext(Dispatchers.Main) {
                         if (isActive) {
-                            // Active subscription — simple label and action (no dates)
                             subscribeInnerText?.text = getString(R.string.subscribed)
-                            subscribeCard?.isEnabled = true
                             subscribeCard?.setOnClickListener {
                                 startActivity(Intent(requireContext(), SubscriptionStatusActivity::class.java))
                             }
                         } else {
-                            // Not active — show subscribe
                             subscribeInnerText?.text = getString(R.string.subscribe)
-                            subscribeCard?.isEnabled = true
                             subscribeCard?.setOnClickListener {
                                 startActivity(Intent(requireContext(), SubscriptionActivity::class.java))
                             }

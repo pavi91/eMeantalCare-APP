@@ -22,37 +22,34 @@ class MoodChartView @JvmOverloads constructor(
     attrs: AttributeSet? = null
 ) : FrameLayout(context, attrs) {
 
-    private val chart: LineChart
+    private val chart: LineChart // chart widget
 
     init {
         LayoutInflater.from(context)
             .inflate(R.layout.view_mood_chart, this, true)
         chart = findViewById(R.id.weekly_chart)
-        setupAppearance()
+        setupAppearance() // configure chart look
     }
 
+    // Configure chart display settings
     private fun setupAppearance() {
         chart.run {
-            // Disable all zoom and drag
-            setScaleEnabled(false)
+            setScaleEnabled(false)       // disable zoom
             setPinchZoom(false)
             isDoubleTapToZoomEnabled = false
             setTouchEnabled(false)
 
-            // Padding so emojis & labels aren't clipped
-            setViewPortOffsets(dp(20f), dp(20f), dp(20f), dp(20f))
-
+            setViewPortOffsets(dp(20f), dp(20f), dp(20f), dp(20f)) // padding
             description.isEnabled = false
             setDrawGridBackground(false)
 
-            // Enable tap highlight (for marker)
-            isHighlightPerTapEnabled = true
+            isHighlightPerTapEnabled = true // marker tap highlight
             isHighlightPerDragEnabled = false
 
             legend.isEnabled = false
             axisRight.isEnabled = false
 
-            // Y axis fixed [1..7]
+            // Y axis range [0..8]
             axisLeft.apply {
                 setDrawLabels(false)
                 setDrawAxisLine(false)
@@ -61,7 +58,7 @@ class MoodChartView @JvmOverloads constructor(
                 axisMaximum = 8f
             }
 
-            // X axis at bottom inside
+            // X axis labels at bottom
             xAxis.apply {
                 position = XAxis.XAxisPosition.BOTTOM_INSIDE
                 setDrawGridLines(false)
@@ -76,12 +73,7 @@ class MoodChartView @JvmOverloads constructor(
         }
     }
 
-    /**
-     * @param lineData   your LineData with 7 entries
-     * @param xLabels    7 day labels (Sat…Fri)
-     * @param moodOptions mapping id→emoji
-     * @param dailyEntries used by marker
-     */
+    // Render mood chart with emojis
     fun render(
         lineData: LineData,
         xLabels: List<String>,
@@ -98,11 +90,11 @@ class MoodChartView @JvmOverloads constructor(
                 valueTextSize = 28f
                 valueTypeface = Typeface.DEFAULT_BOLD
                 valueTextColor = Color.WHITE
+                // replace values with emojis
                 valueFormatter = object : ValueFormatter() {
                     override fun getFormattedValue(value: Float): String =
                         emojiMap[value] ?: ""
                 }
-                // no highlight at all
                 isHighlightEnabled = false
             }
         }
@@ -113,6 +105,7 @@ class MoodChartView @JvmOverloads constructor(
         chart.invalidate()
     }
 
+    // Convert dp to pixels
     private fun dp(dp: Float): Float =
         (dp * resources.displayMetrics.density).roundToInt().toFloat()
 }

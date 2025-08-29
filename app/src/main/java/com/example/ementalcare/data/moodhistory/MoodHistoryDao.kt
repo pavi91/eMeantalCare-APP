@@ -1,3 +1,4 @@
+// data/moodhistory/MoodHistoryDao.kt
 package com.example.ementalcare.data.moodhistory
 
 import androidx.room.Dao
@@ -5,9 +6,9 @@ import androidx.room.Insert
 import androidx.room.Query
 import kotlinx.coroutines.flow.Flow
 
+// DAO for mood history records
 @Dao
 interface MoodHistoryDao {
-
     @Insert
     suspend fun insert(history: MoodHistoryEntity)
 

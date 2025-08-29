@@ -9,15 +9,16 @@ import androidx.fragment.app.Fragment
 import com.example.ementalcare.R
 import com.example.ementalcare.SupabaseProvider
 import com.example.ementalcare.sync.SyncManager
+import com.example.ementalcare.utils.Constants
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 
 class MainActivity : AppCompatActivity() {
 
-    private lateinit var bottomNavigation: BottomNavigationView
-    private lateinit var fabCrisis: FloatingActionButton
-    private lateinit var syncManager: SyncManager
+    private lateinit var bottomNavigation: BottomNavigationView // bottom nav bar
+    private lateinit var fabCrisis: FloatingActionButton        // crisis FAB button
+    private lateinit var syncManager: SyncManager               // handles syncing
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -35,6 +36,7 @@ class MainActivity : AppCompatActivity() {
         setupBottomNavigation()
         setupCrisisFab()
 
+        // Default fragment on launch
         if (savedInstanceState == null) {
             loadFragment(DashboardFragment())
         }
@@ -46,10 +48,11 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun initSupabase() {
-        // Initialize SyncManager using the SupabaseProvider
+        // Create SyncManager with Supabase client
         syncManager = SyncManager(this, SupabaseProvider.client)
     }
 
+    // Setup navigation between fragments
     private fun setupBottomNavigation() {
         bottomNavigation.setOnItemSelectedListener { item ->
             val fragment: Fragment = when (item.itemId) {
@@ -65,41 +68,44 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    // Setup crisis support button
     private fun setupCrisisFab() {
         fabCrisis.setOnClickListener {
             showCrisisDialog()
         }
     }
 
+    // Replace fragment in container
     private fun loadFragment(fragment: Fragment) {
         supportFragmentManager.beginTransaction()
             .replace(R.id.fragment_container, fragment)
             .commit()
     }
 
+    // Show crisis support dialog
     private fun showCrisisDialog() {
-        val crisisOptions = arrayOf(
-            "National Suicide Prevention Lifeline: 988",
-            "Crisis Text Line: Text HOME to 741741",
-            "Emergency Services: 911",
-            "Mental Health Crisis Line: 1-800-950-NAMI"
+        val options = arrayOf(
+            "Suicide Prevention: ${Constants.SUICIDE_PREVENTION_LIFELINE}",
+            "Crisis Text Line: ${Constants.CRISIS_TEXT_LINE}",
+            "Emergency Services: ${Constants.EMERGENCY_SERVICES}",
+            "Mental Health Line: ${Constants.MENTAL_HEALTH_CRISIS_LINE}"
         )
 
         MaterialAlertDialogBuilder(this, R.style.Theme_EMentalCare_Dialog)
             .setTitle("Crisis Support")
-            .setMessage("If you're in crisis, please reach out for immediate help:")
-            .setItems(crisisOptions) { _, which ->
+            .setItems(options) { _, which ->
                 when (which) {
-                    0 -> dialNumber("988")
-                    1 -> sendSMS("741741", "HOME")
-                    2 -> dialNumber("911")
-                    3 -> dialNumber("1-800-950-6264")
+                    0 -> dialNumber(Constants.SUICIDE_PREVENTION_LIFELINE)
+                    1 -> sendSMS(Constants.CRISIS_TEXT_LINE, Constants.CRISIS_TEXT_MESSAGE)
+                    2 -> dialNumber(Constants.EMERGENCY_SERVICES)
+                    3 -> dialNumber(Constants.MENTAL_HEALTH_CRISIS_LINE)
                 }
             }
             .setNegativeButton("Cancel", null)
             .show()
     }
 
+    // Dial a phone number
     private fun dialNumber(phoneNumber: String) {
         val intent = Intent(Intent.ACTION_DIAL).apply {
             data = Uri.parse("tel:$phoneNumber")
@@ -107,6 +113,7 @@ class MainActivity : AppCompatActivity() {
         startActivity(intent)
     }
 
+    // Send SMS to crisis line
     private fun sendSMS(number: String, message: String) {
         val intent = Intent(Intent.ACTION_SENDTO).apply {
             data = Uri.parse("smsto:$number")
@@ -115,6 +122,7 @@ class MainActivity : AppCompatActivity() {
         startActivity(intent)
     }
 
+    // Back button returns to dashboard
     override fun onBackPressed() {
         if (bottomNavigation.selectedItemId != R.id.nav_dashboard) {
             bottomNavigation.selectedItemId = R.id.nav_dashboard
@@ -123,6 +131,7 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    // Cleanup SyncManager
     override fun onDestroy() {
         super.onDestroy()
         if (::syncManager.isInitialized) {
@@ -133,6 +142,6 @@ class MainActivity : AppCompatActivity() {
     // Provide SyncManager to fragments
     fun getSyncManager(): SyncManager = syncManager
 
-    // Provide direct access to Supabase client if needed by fragments
+    // Provide Supabase client
     fun getSupabaseClient() = SupabaseProvider.client
 }

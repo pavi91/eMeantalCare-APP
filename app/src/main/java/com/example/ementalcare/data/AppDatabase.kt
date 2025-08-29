@@ -1,3 +1,4 @@
+// AppDatabase.kt
 package com.example.ementalcare.data
 
 import android.content.Context
@@ -19,17 +20,14 @@ import com.example.ementalcare.data.usersubscription.UserSubscriptionEntity
 import com.example.ementalcare.sync.SyncAction
 import com.example.ementalcare.sync.SyncActionDao
 
+// Room database exposing DAOs
 @Database(
     entities = [
-        HabitEntity::class,
-        MoodEntity::class,
-        UserProfileEntity::class,
-        HabitHistoryEntity::class,
-        MoodHistoryEntity::class,
-        UserSubscriptionEntity::class,
-        SyncAction::class
+        HabitEntity::class, MoodEntity::class, UserProfileEntity::class,
+        HabitHistoryEntity::class, MoodHistoryEntity::class,
+        UserSubscriptionEntity::class, SyncAction::class
     ],
-    version = 6 // Incremented version for supabaseId field
+    version = 6
 )
 abstract class AppDatabase : RoomDatabase() {
     abstract fun habitDao(): HabitDao
@@ -41,17 +39,13 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun syncActionDao(): SyncActionDao
 
     companion object {
-        @Volatile
-        private var INSTANCE: AppDatabase? = null
+        @Volatile private var INSTANCE: AppDatabase? = null
 
+        // get singleton DB instance
         fun getDatabase(context: Context): AppDatabase =
             INSTANCE ?: synchronized(this) {
-                val instance = Room.databaseBuilder(
-                    context.applicationContext,
-                    AppDatabase::class.java,
-                    "eMentalCare.db"
-                )
-                    .fallbackToDestructiveMigration() // for now, simple migrations
+                val instance = Room.databaseBuilder(context.applicationContext, AppDatabase::class.java, "eMentalCare.db")
+                    .fallbackToDestructiveMigration()
                     .build()
                 INSTANCE = instance
                 instance

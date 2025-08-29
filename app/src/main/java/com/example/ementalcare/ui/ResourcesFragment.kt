@@ -26,16 +26,13 @@ class ResourcesFragment : Fragment() {
     private lateinit var exercisesRecycler: RecyclerView
     private lateinit var articlesRecycler: RecyclerView
 
-    override fun onCreateView(
-        inflater: LayoutInflater,
-        container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View? = inflater.inflate(R.layout.fragment_resources, container, false)
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? =
+        inflater.inflate(R.layout.fragment_resources, container, false)
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        // 1) Crisis Support
+        // Crisis support card → shows contact options
         crisisCard = view.findViewById(R.id.crisis_card)
         crisisCard.setOnClickListener {
             val options = arrayOf(
@@ -58,11 +55,9 @@ class ResourcesFragment : Fragment() {
                 .show()
         }
 
-        // 2) Breathing Exercises
+        // Horizontal breathing exercises list
         exercisesRecycler = view.findViewById(R.id.exercises_recycler)
-        exercisesRecycler.layoutManager =
-            LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false)
-
+        exercisesRecycler.layoutManager = LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false)
         val exerciseItems = DataUtils.getBreathingExercises().map {
             ExerciseItem(it.id, it.title, it.description, it.iconRes)
         }
@@ -74,24 +69,15 @@ class ResourcesFragment : Fragment() {
                 .show()
         }
 
-        // 3) Educational Articles
+        // Vertical educational articles list
         articlesRecycler = view.findViewById(R.id.articles_recycler)
         articlesRecycler.layoutManager = LinearLayoutManager(requireContext())
-
         val articleResources = DataUtils.getEducationalArticles().map {
-            Resource(
-                id          = it.id,
-                title       = it.title,
-                description = it.description,
-                iconRes     = it.iconRes,
-                type        = ResourceType.ARTICLE,
-                content     = it.content,
-                url         = it.url
-            )
+            Resource(it.id, it.title, it.description, it.iconRes, ResourceType.ARTICLE, it.content, it.url)
         }
         articlesRecycler.adapter = ResourcesAdapter(articleResources) { resource ->
             if (!resource.url.isNullOrEmpty()) {
-                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(resource.url)))
+                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(resource.url))) // open link
             } else {
                 MaterialAlertDialogBuilder(requireContext())
                     .setTitle(resource.title)
@@ -102,10 +88,12 @@ class ResourcesFragment : Fragment() {
         }
     }
 
+    // Helper: open dialer
     private fun dialNumber(number: String) {
         startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:$number")))
     }
 
+    // Helper: open SMS
     private fun sendSms(number: String, message: String) {
         startActivity(Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:$number")).apply {
             putExtra("sms_body", message)

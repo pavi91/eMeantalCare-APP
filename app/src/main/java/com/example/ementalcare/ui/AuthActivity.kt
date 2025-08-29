@@ -1,3 +1,4 @@
+// ui/AuthActivity.kt
 package com.example.ementalcare.ui
 
 import android.content.Intent
@@ -23,9 +24,10 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
-
+// Activity for login and signup flows
 class AuthActivity : AppCompatActivity() {
 
+    // UI references
     private lateinit var btnBack: ImageButton
     private lateinit var tabLogin: TextView
     private lateinit var tabSignup: TextView
@@ -45,48 +47,37 @@ class AuthActivity : AppCompatActivity() {
     private lateinit var checkboxTerms: CheckBox
     private lateinit var btnSignup: MaterialButton
 
+    // services
     private val supabase = SupabaseProvider.client
-    private val profileDao by lazy {
-        AppDatabase.getDatabase(this).userProfileDao()
-    }
+    private val profileDao by lazy { AppDatabase.getDatabase(this).userProfileDao() }
     private var isLoginMode = true
 
+    // lifecycle: setup UI and redirect if already signed in
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
-        // If already signed in, skip auth
         if (supabase.auth.currentSessionOrNull() != null) {
-            startActivity(Intent(this, MainActivity::class.java))
-            finish()
-            return
+            startActivity(Intent(this, MainActivity::class.java)); finish(); return
         }
-
         setContentView(R.layout.activity_auth)
-        window.decorView.systemUiVisibility = (
-                View.SYSTEM_UI_FLAG_LAYOUT_STABLE or
-                        View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or
-                        View.SYSTEM_UI_FLAG_FULLSCREEN
-                )
-
+        window.decorView.systemUiVisibility = (View.SYSTEM_UI_FLAG_LAYOUT_STABLE or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or View.SYSTEM_UI_FLAG_FULLSCREEN)
         initViews()
         setupClickListeners()
         setupAnimations()
     }
 
+    // bind UI elements
     private fun initViews() {
         btnBack = findViewById(R.id.btn_back)
         tabLogin = findViewById(R.id.tab_login)
         tabSignup = findViewById(R.id.tab_signup)
         loginForm = findViewById(R.id.login_form)
         signupForm = findViewById(R.id.signup_form)
-
         loginEmailLayout = findViewById(R.id.login_email_layout)
         loginPasswordLayout = findViewById(R.id.login_password_layout)
         loginEmail = findViewById(R.id.login_email)
         loginPassword = findViewById(R.id.login_password)
         btnLogin = findViewById(R.id.btn_login)
         forgotPassword = findViewById(R.id.forgot_password)
-
         signupName = findViewById(R.id.signup_name)
         signupEmail = findViewById(R.id.signup_email)
         signupPassword = findViewById(R.id.signup_password)
@@ -94,6 +85,7 @@ class AuthActivity : AppCompatActivity() {
         btnSignup = findViewById(R.id.btn_signup)
     }
 
+    // wire click handlers
     private fun setupClickListeners() {
         btnBack.setOnClickListener { onBackPressed() }
         tabLogin.setOnClickListener { switchToLogin() }
@@ -103,79 +95,55 @@ class AuthActivity : AppCompatActivity() {
         forgotPassword.setOnClickListener { /* TODO: handle forgot password */ }
     }
 
+    // small entrance animation
     private fun setupAnimations() {
         val authCard = findViewById<View>(R.id.auth_card)
-        authCard.translationY = 100f
-        authCard.alpha = 0f
+        authCard.translationY = 100f; authCard.alpha = 0f
         authCard.animate().translationY(0f).alpha(1f).setDuration(800).start()
     }
 
+    // show login tab
     private fun switchToLogin() {
         if (!isLoginMode) {
             isLoginMode = true
             tabLogin.setBackgroundResource(R.drawable.tab_active)
             tabSignup.setBackgroundResource(android.R.color.transparent)
-            loginForm.visibility = View.VISIBLE
-            signupForm.visibility = View.GONE
+            loginForm.visibility = View.VISIBLE; signupForm.visibility = View.GONE
         }
     }
 
+    // show signup tab
     private fun switchToSignup() {
         if (isLoginMode) {
             isLoginMode = false
             tabSignup.setBackgroundResource(R.drawable.tab_active)
             tabLogin.setBackgroundResource(android.R.color.transparent)
-            signupForm.visibility = View.VISIBLE
-            loginForm.visibility = View.GONE
+            signupForm.visibility = View.VISIBLE; loginForm.visibility = View.GONE
         }
     }
 
+    // handle login flow (validate inputs, call Supabase, cache profile)
     private fun handleLogin() {
         val email = loginEmail.text.toString().trim()
         val password = loginPassword.text.toString().trim()
         if (email.isEmpty()) { loginEmailLayout.error = "Required"; return }
         if (password.isEmpty()) { loginPasswordLayout.error = "Required"; return }
-
-        btnLogin.text = "Signing In..."
-        btnLogin.isEnabled = false
-
+        btnLogin.text = "Signing In..."; btnLogin.isEnabled = false
         CoroutineScope(Dispatchers.IO).launch {
             try {
-                supabase.auth.signInWith(Email) {
-                    this.email = email
-                    this.password = password
-                }
-                // Cache profile
+                supabase.auth.signInWith(Email) { this.email = email; this.password = password }
                 val user = supabase.auth.currentSessionOrNull()?.user
-                if (user != null) {
-                    profileDao.upsertProfile(
-                        UserProfileEntity(
-                            userId = user.id,
-                            name   = "",       // user can edit later
-                            email  = user.email.orEmpty()
-                        )
-                    )
-                }
-                runOnUiThread {
-                    startActivity(Intent(this@AuthActivity, MainActivity::class.java))
-                    finish()
-                }
+                if (user != null) profileDao.upsertProfile(UserProfileEntity(userId = user.id, name = "", email = user.email.orEmpty()))
+                runOnUiThread { startActivity(Intent(this@AuthActivity, MainActivity::class.java)); finish() }
             } catch (e: BadRequestRestException) {
-                runOnUiThread {
-                    Toast.makeText(this@AuthActivity, "Login failed: ${e.message}", Toast.LENGTH_SHORT).show()
-                    btnLogin.text = "Sign In"
-                    btnLogin.isEnabled = true
-                }
+                runOnUiThread { Toast.makeText(this@AuthActivity, "Login failed: ${e.message}", Toast.LENGTH_SHORT).show(); btnLogin.text = "Sign In"; btnLogin.isEnabled = true }
             } catch (e: Exception) {
-                runOnUiThread {
-                    Toast.makeText(this@AuthActivity, "Error: ${e.message}", Toast.LENGTH_SHORT).show()
-                    btnLogin.text = "Sign In"
-                    btnLogin.isEnabled = true
-                }
+                runOnUiThread { Toast.makeText(this@AuthActivity, "Error: ${e.message}", Toast.LENGTH_SHORT).show(); btnLogin.text = "Sign In"; btnLogin.isEnabled = true }
             }
         }
     }
 
+    // handle signup flow (validate, create account, cache profile)
     private fun handleSignup() {
         val name = signupName.text.toString().trim()
         val email = signupEmail.text.toString().trim()
@@ -183,52 +151,23 @@ class AuthActivity : AppCompatActivity() {
         if (name.isEmpty()) { signupName.error = "Required"; return }
         if (email.isEmpty()) { signupEmail.error = "Required"; return }
         if (password.isEmpty()) { signupPassword.error = "Required"; return }
-        if (!checkboxTerms.isChecked) {
-            Toast.makeText(this, "Accept Terms", Toast.LENGTH_SHORT).show()
-            return
-        }
-
-        btnSignup.text = "Creating Account..."
-        btnSignup.isEnabled = false
-
+        if (!checkboxTerms.isChecked) { Toast.makeText(this, "Accept Terms", Toast.LENGTH_SHORT).show(); return }
+        btnSignup.text = "Creating Account..."; btnSignup.isEnabled = false
         CoroutineScope(Dispatchers.IO).launch {
             try {
-                supabase.auth.signUpWith(Email) {
-                    this.email = email
-                    this.password = password
-                }
+                supabase.auth.signUpWith(Email) { this.email = email; this.password = password }
                 val user = supabase.auth.currentSessionOrNull()?.user
-                if (user != null) {
-                    profileDao.upsertProfile(
-                        UserProfileEntity(
-                            userId = user.id,
-                            name   = name,
-                            email  = user.email.orEmpty()
-                        )
-                    )
-                }
-                runOnUiThread {
-                    Toast.makeText(this@AuthActivity, "Account created", Toast.LENGTH_SHORT).show()
-                    switchToLogin()
-                    btnSignup.text = "Create Account"
-                    btnSignup.isEnabled = true
-                }
+                if (user != null) profileDao.upsertProfile(UserProfileEntity(userId = user.id, name = name, email = user.email.orEmpty()))
+                runOnUiThread { Toast.makeText(this@AuthActivity, "Account created", Toast.LENGTH_SHORT).show(); switchToLogin(); btnSignup.text = "Create Account"; btnSignup.isEnabled = true }
             } catch (e: BadRequestRestException) {
-                runOnUiThread {
-                    Toast.makeText(this@AuthActivity, "Signup failed: ${e.message}", Toast.LENGTH_SHORT).show()
-                    btnSignup.text = "Create Account"
-                    btnSignup.isEnabled = true
-                }
+                runOnUiThread { Toast.makeText(this@AuthActivity, "Signup failed: ${e.message}", Toast.LENGTH_SHORT).show(); btnSignup.text = "Create Account"; btnSignup.isEnabled = true }
             } catch (e: Exception) {
-                runOnUiThread {
-                    Toast.makeText(this@AuthActivity, "Error: ${e.message}", Toast.LENGTH_SHORT).show()
-                    btnSignup.text = "Create Account"
-                    btnSignup.isEnabled = true
-                }
+                runOnUiThread { Toast.makeText(this@AuthActivity, "Error: ${e.message}", Toast.LENGTH_SHORT).show(); btnSignup.text = "Create Account"; btnSignup.isEnabled = true }
             }
         }
     }
 
+    // handle back with fade transition
     override fun onBackPressed() {
         super.onBackPressed()
         overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out)

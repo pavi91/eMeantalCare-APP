@@ -1,38 +1,28 @@
-// UserProfileRepository.kt
+// data/user/UserProfileRepository.kt
 package com.example.ementalcare.data.user
 
 import com.example.ementalcare.SupabaseProvider
-import com.example.ementalcare.data.user.UserProfileDao
-import com.example.ementalcare.data.user.UserProfileEntity
 import io.github.jan.supabase.auth.auth
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
+// repository bridging Supabase auth and local Room cache
 class UserProfileRepository(private val dao: UserProfileDao) {
     private val supabase = SupabaseProvider.client
 
-    /** Get the cached profile from Room */
+    // get cached profile
     suspend fun getProfile(): UserProfileEntity? = dao.getProfile()
 
-    /** Update username in Supabase and Room */
+    // update username in Supabase and local cache
     suspend fun updateUsername(newName: String) {
-        // 1) Update Supabase metadata
         supabase.auth.updateUser {
-            data = buildJsonObject {
-                put("username", newName)
-            }
+            data = buildJsonObject { put("username", newName) }
         }
-
-        // 2) Update local cache
-        dao.getProfile()?.let { old ->
-            dao.upsertProfile(old.copy(name = newName))
-        }
+        dao.getProfile()?.let { old -> dao.upsertProfile(old.copy(name = newName)) }
     }
 
-    /** Update password in Supabase (no Room update needed) */
+    // update password in Supabase only
     suspend fun updatePassword(newPassword: String) {
-        supabase.auth.updateUser {
-            password = newPassword
-        }
+        supabase.auth.updateUser { password = newPassword }
     }
 }
