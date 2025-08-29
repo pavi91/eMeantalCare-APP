@@ -87,7 +87,7 @@
 
         <!-- Subscribe to Premium Card -->
         <com.google.android.material.card.MaterialCardView
-            android:id="@+id/subscribe_card"
+            android:id="@+id/subscribe_btn"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="24dp"
@@ -99,6 +99,7 @@
             android:background="@drawable/subscribe_card_gradient">
 
             <TextView
+                android:id="@+id/subscribe_text"
                 android:layout_width="match_parent"
                 android:layout_height="56dp"
                 android:gravity="center"

@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
-
     <!-- Permissions -->
     <uses-feature
         android:name="android.hardware.telephony"
@@ -20,46 +19,50 @@
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
-        android:icon="@mipmap/ic_launcher"
+        android:icon="@drawable/ic_mental_care"
         android:label="@string/app_name"
-        android:roundIcon="@mipmap/ic_launcher_round"
+        android:roundIcon="@drawable/ic_mental_care"
         android:supportsRtl="true"
         android:theme="@style/Theme.EMentalCare">
-
-        <!-- SplashActivity stays as your only launcher -->
+        <activity
+            android:name=".ui.SubscriptionStatusActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.SubscriptionActivity"
+            android:exported="false" /> <!-- SplashActivity stays as your only launcher -->
         <activity
             android:name=".ui.SplashActivity"
             android:exported="true"
             android:screenOrientation="portrait">
             <intent-filter>
-                <action android:name="android.intent.action.MAIN"/>
-                <category android:name="android.intent.category.LAUNCHER"/>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-
         <activity
             android:name=".ui.AuthActivity"
             android:exported="true"
             android:screenOrientation="portrait"
             android:windowSoftInputMode="adjustResize">
+
             <!-- your VIEW/BROWSABLE filter for OAuth callback -->
             <intent-filter>
-                <action android:name="android.intent.action.VIEW"/>
-                <category android:name="android.intent.category.DEFAULT"/>
-                <category android:name="android.intent.category.BROWSABLE"/>
-                <data
-                    android:scheme="ementalcare"
-                    android:host="auth"
-                    android:path="/callback"/>
-            </intent-filter>
-        </activity>
+                <action android:name="android.intent.action.VIEW" />
 
-        <!-- MainActivity is now a regular activity -->
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <data
+                    android:host="auth"
+                    android:path="/callback"
+                    android:scheme="ementalcare" />
+            </intent-filter>
+        </activity> <!-- MainActivity is now a regular activity -->
         <activity
             android:name=".ui.MainActivity"
             android:exported="true"
             android:screenOrientation="portrait" />
-        <!-- no MAIN/LAUNCHER intent-filter here -->
-
     </application>
-    </manifest>
+
+</manifest>

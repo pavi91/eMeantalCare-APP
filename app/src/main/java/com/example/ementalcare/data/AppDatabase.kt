@@ -14,6 +14,8 @@ import com.example.ementalcare.data.moodhistory.MoodHistoryDao
 import com.example.ementalcare.data.moodhistory.MoodHistoryEntity
 import com.example.ementalcare.data.user.UserProfileDao
 import com.example.ementalcare.data.user.UserProfileEntity
+import com.example.ementalcare.data.usersubscription.UserSubscriptionDao
+import com.example.ementalcare.data.usersubscription.UserSubscriptionEntity
 import com.example.ementalcare.sync.SyncAction
 import com.example.ementalcare.sync.SyncActionDao
 
@@ -24,6 +26,7 @@ import com.example.ementalcare.sync.SyncActionDao
         UserProfileEntity::class,
         HabitHistoryEntity::class,
         MoodHistoryEntity::class,
+        UserSubscriptionEntity::class,
         SyncAction::class
     ],
     version = 6 // Incremented version for supabaseId field
@@ -34,6 +37,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun userProfileDao(): UserProfileDao
     abstract fun habitHistoryDao(): HabitHistoryDao
     abstract fun moodHistoryDao(): MoodHistoryDao
+    abstract fun userSubscriptionDao(): UserSubscriptionDao
     abstract fun syncActionDao(): SyncActionDao
 
     companion object {

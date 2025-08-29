@@ -177,9 +177,10 @@
                 </LinearLayout>
 
                 <ImageView
+                    android:id="@+id/counselling_icon"
                     android:layout_width="24dp"
                     android:layout_height="24dp"
-                    android:src="@drawable/ic_lock"
+                    android:src="@drawable/ic_arrow_forward"
                     app:tint="#FFFFFF" />
 
             </LinearLayout>

@@ -5,10 +5,13 @@ import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -21,6 +24,7 @@ import com.example.ementalcare.data.AppDatabase
 import com.example.ementalcare.data.habit.HabitEntity
 import com.example.ementalcare.data.mood.MoodEntity
 import com.example.ementalcare.data.mood.MoodRepository
+import com.example.ementalcare.data.usersubscription.UserSubscriptionRepository
 import com.example.ementalcare.utils.TodayStat
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.card.MaterialCardView
@@ -40,6 +44,7 @@ class DashboardFragment : Fragment() {
     private var profileCard: MaterialCardView? = null
     private var moodQuickLog: MaterialCardView? = null
     private var counsellingCard: MaterialCardView? = null
+    private var counsellingIcon: ImageView? = null
 
     private var todayStatsRecycler: RecyclerView? = null
     private var quickActionsRecycler: RecyclerView? = null
@@ -50,6 +55,7 @@ class DashboardFragment : Fragment() {
     private var recentActivityAdapter: RecentActivityAdapter? = null
 
     private lateinit var moodRepo: MoodRepository
+    private val subRepo by lazy { UserSubscriptionRepository(requireContext()) }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?) =
         inflater.inflate(R.layout.fragment_dashboard, container, false)
@@ -58,9 +64,10 @@ class DashboardFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
 
         greetingText = view.findViewById(R.id.greeting_text)
-        profileCard = view.findViewById(R.id.profile_card) // if you named the profile card; if not, see note below
+        profileCard = view.findViewById(R.id.profile_card)
         moodQuickLog = view.findViewById(R.id.mood_quick_log)
         counsellingCard = view.findViewById(R.id.counselling_card)
+        counsellingIcon = counsellingCard?.findViewById(R.id.counselling_icon)
 
         todayStatsRecycler = view.findViewById(R.id.today_stats_recycler)
         quickActionsRecycler = view.findViewById(R.id.quick_actions_recycler)
@@ -71,13 +78,19 @@ class DashboardFragment : Fragment() {
         setupGreeting()
         setupProfileNavigation()
         setupQuickMoodLog()
+
+        // start counselling locked; observer will unlock when subscription is active
         setupCounsellingCard()
+
         setupTodayStats()
         setupQuickActions()
         setupRecentActivity()
 
         loadLiveStats()
         loadRecentActivity()
+
+        // Observe subscription state and update counselling card lock/unlock
+        observeSubscriptionForCounselling()
     }
 
     private fun setupGreeting() {
@@ -97,14 +110,10 @@ class DashboardFragment : Fragment() {
     }
 
     private fun setupProfileNavigation() {
-        // Profile image redirect -> Profile tab
-        // If your profile image is inside a card with id profile_card, set it in layout.
-        // If not present, you can set click on the small MaterialCardView wrapper used in fragment header.
         profileCard?.setOnClickListener {
             (activity as? MainActivity)?.findViewById<BottomNavigationView>(R.id.bottom_navigation)
                 ?.selectedItemId = R.id.nav_profile
         }
-        // if profileCard is null, try setting click on the ImageView id directly
         if (profileCard == null) {
             view?.findViewById<View?>(R.id.profile_image)?.setOnClickListener {
                 (activity as? MainActivity)?.findViewById<BottomNavigationView>(R.id.bottom_navigation)
@@ -115,26 +124,90 @@ class DashboardFragment : Fragment() {
 
     private fun setupQuickMoodLog() {
         moodQuickLog?.setOnClickListener {
-            // open mood tab
             (activity as? MainActivity)?.findViewById<BottomNavigationView>(R.id.bottom_navigation)
                 ?.selectedItemId = R.id.nav_mood
         }
     }
 
     private fun setupCounsellingCard() {
-        counsellingCard?.setOnClickListener {
-            val initiateSessionFragment = InitiateSessionFragment()
+        // Start locked by default; observer will update state.
+        setCounsellingLocked(true)
+    }
 
-            parentFragmentManager.beginTransaction()
-                .replace(R.id.fragment_container, initiateSessionFragment) // fragment_container = FrameLayout in your Activity
-                .addToBackStack(null) // So user can press back to return
-                .commit()
+    /**
+     * Observe the user's subscription (from local Room) and lock/unlock counselling accordingly.
+     * Will fetch the cached profile id from Room, then collect the subscription Flow for that profile.
+     */
+    private fun observeSubscriptionForCounselling() {
+        lifecycleScope.launch {
+            // fetch current profile id from Room (IO)
+            val profile = withContext(Dispatchers.IO) {
+                try {
+                    AppDatabase.getDatabase(requireContext()).userProfileDao().getProfile()
+                } catch (t: Throwable) {
+                    Log.w(TAG, "Failed to load profile for subscription observation", t)
+                    null
+                }
+            }
+
+            if (profile == null) {
+                // no profile -> keep counselling locked and prompt to sign in when tapped
+                setCounsellingLocked(true)
+                counsellingCard?.setOnClickListener {
+                    Toast.makeText(requireContext(), "Sign in and subscribe to unlock counselling.", Toast.LENGTH_SHORT).show()
+                }
+                return@launch
+            }
+
+            // collect subscription flow lifecycle-aware
+            lifecycleScope.launch {
+                repeatOnLifecycle(Lifecycle.State.STARTED) {
+                    subRepo.getSubscriptionForProfileFlow(profile.userId).collect { sub ->
+                        try {
+                            val expiresMillis: Long = when (val exp = sub?.expiresAt) {
+                                is Long -> exp
+                                is Number -> exp.toLong()
+                                is String -> exp.toLongOrNull() ?: 0L
+                                else -> 0L
+                            }
+                            val isActive = (sub?.isActive == true) && (expiresMillis > System.currentTimeMillis())
+                            // unlock if active, otherwise lock
+                            setCounsellingLocked(!isActive)
+                        } catch (t: Throwable) {
+                            Log.w(TAG, "Error evaluating subscription state", t)
+                            setCounsellingLocked(true)
+                        }
+                    }
+                }
+            }
         }
     }
 
+    private fun setCounsellingLocked(locked: Boolean) {
+        requireActivity().runOnUiThread {
+            if (locked) {
+                counsellingCard?.isClickable = false
+                counsellingCard?.alpha = 0.7f
+                counsellingIcon?.setImageResource(R.drawable.ic_lock)
+                counsellingCard?.setOnClickListener {
+                    Toast.makeText(requireContext(), "Counselling is a premium feature. Subscribe to unlock.", Toast.LENGTH_SHORT).show()
+                }
+            } else {
+                counsellingCard?.isClickable = true
+                counsellingCard?.alpha = 1f
+                counsellingIcon?.setImageResource(R.drawable.ic_arrow_forward)
+                counsellingCard?.setOnClickListener {
+                    val initiateSessionFragment = InitiateSessionFragment()
+                    parentFragmentManager.beginTransaction()
+                        .replace(R.id.fragment_container, initiateSessionFragment)
+                        .addToBackStack(null)
+                        .commit()
+                }
+            }
+        }
+    }
 
     private fun setupTodayStats() {
-        // Use grid with 3 columns so all 3 stats are visible and share width evenly
         todayStatsRecycler?.layoutManager = GridLayoutManager(requireContext(), 3, GridLayoutManager.VERTICAL, false)
         val startStats = mutableListOf(
             TodayStat(1, "0", "Moods Logged", R.drawable.ic_mood, R.drawable.stat_card_mood),
@@ -148,8 +221,6 @@ class DashboardFragment : Fragment() {
     private fun setupQuickActions() {
         quickActionsRecycler?.layoutManager = LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false)
 
-        // Build specific actions: Articles, Breathe (redirect to resources), Habits (redirect to habits),
-        // Weekly chart — opens mood fragment and scrolls to chart.
         val actions = listOf(
             AdapterQuickAction(1, "Articles", R.drawable.ic_article, R.drawable.article_card_bg) {
                 (activity as? MainActivity)?.findViewById<BottomNavigationView>(R.id.bottom_navigation)
@@ -164,14 +235,12 @@ class DashboardFragment : Fragment() {
                     ?.selectedItemId = R.id.nav_habits
             },
             AdapterQuickAction(4, "Weekly Chart", R.drawable.ic_chart, R.drawable.stat_card_mood) {
-                // Directly load MoodFragment with an argument to scroll to chart
                 val fragment = MoodFragment().apply {
                     arguments = Bundle().apply { putBoolean("scrollToChart", true) }
                 }
                 requireActivity().supportFragmentManager.beginTransaction()
                     .replace(R.id.fragment_container, fragment)
                     .commit()
-                // update bottom nav selected state too (optional)
                 (activity as? MainActivity)?.findViewById<BottomNavigationView>(R.id.bottom_navigation)
                     ?.selectedItemId = R.id.nav_mood
             }
@@ -184,14 +253,9 @@ class DashboardFragment : Fragment() {
     private fun setupRecentActivity() {
         recentActivityRecycler?.layoutManager = LinearLayoutManager(requireContext())
         recentActivityAdapter = RecentActivityAdapter(mutableListOf()) { item ->
-            // delete callback from adapter
             when (item) {
-                is RecentActivityAdapter.RecentActivityItem.MoodItem -> {
-                    confirmAndDeleteMood(item.moodEntity)
-                }
-                is RecentActivityAdapter.RecentActivityItem.HabitItem -> {
-                    confirmAndDeleteHabit(item.habitEntity)
-                }
+                is RecentActivityAdapter.RecentActivityItem.MoodItem -> confirmAndDeleteMood(item.moodEntity)
+                is RecentActivityAdapter.RecentActivityItem.HabitItem -> confirmAndDeleteHabit(item.habitEntity)
             }
         }
         recentActivityRecycler?.adapter = recentActivityAdapter
@@ -206,7 +270,6 @@ class DashboardFragment : Fragment() {
                 lifecycleScope.launch(Dispatchers.IO) {
                     try {
                         AppDatabase.getDatabase(requireContext()).moodDao().deleteMood(entry)
-                        // refresh lists
                         loadRecentActivity()
                         loadLiveStats()
                     } catch (t: Throwable) {
@@ -226,7 +289,6 @@ class DashboardFragment : Fragment() {
                 lifecycleScope.launch(Dispatchers.IO) {
                     try {
                         AppDatabase.getDatabase(requireContext()).habitDao().deleteHabit(habit)
-                        // refresh lists
                         loadRecentActivity()
                         loadLiveStats()
                     } catch (t: Throwable) {
@@ -241,7 +303,6 @@ class DashboardFragment : Fragment() {
         lifecycleScope.launch {
             val db = AppDatabase.getDatabase(requireContext())
 
-            // moods today
             val allMoods = withContext(Dispatchers.IO) { db.moodDao().getAllMoods() }
             val todayStart = Calendar.getInstance().apply {
                 set(Calendar.HOUR_OF_DAY, 0); set(Calendar.MINUTE, 0)
@@ -254,24 +315,20 @@ class DashboardFragment : Fragment() {
 
             val moodsToday = allMoods.count { it.timestamp in todayStart..todayEnd }
 
-            // habits snapshot
             val habitsList = withContext(Dispatchers.IO) {
                 try { db.habitDao().getAllHabits().first() } catch (t: Throwable) { emptyList() }
             }
             val totalHabits = habitsList.size
             val doneHabits = habitsList.count { it.isCompleted }
 
-            // compute streak using MoodRepository: consecutive days up to today where mood exists
             val daysToCheck = 30
-            val latestPerDay = withContext(Dispatchers.IO) { moodRepo.getLatestMoodPerDay(daysToCheck) } // oldest->newest
+            val latestPerDay = withContext(Dispatchers.IO) { moodRepo.getLatestMoodPerDay(daysToCheck) }
             var streak = 0
-            // iterate newest->oldest
             for (i in latestPerDay.indices.reversed()) {
                 val entry = latestPerDay[i]
                 if (entry != null) {
                     streak += 1
                 } else {
-                    // break once a day without entry is encountered (streak broken)
                     break
                 }
             }
@@ -292,13 +349,12 @@ class DashboardFragment : Fragment() {
         lifecycleScope.launch {
             val db = AppDatabase.getDatabase(requireContext())
 
-            val moods = withContext(Dispatchers.IO) { db.moodDao().getAllMoods() } // newest->oldest
+            val moods = withContext(Dispatchers.IO) { db.moodDao().getAllMoods() }
             val recentMoods = moods.take(6)
 
             val habits = withContext(Dispatchers.IO) {
                 try { db.habitDao().getAllHabits().first() } catch (t: Throwable) { emptyList() }
             }
-            // recent habits: show completed ones first
             val recentHabitsCompleted = habits.filter { it.isCompleted }.take(6)
 
             val items = mutableListOf<RecentActivityAdapter.RecentActivityItem>()
